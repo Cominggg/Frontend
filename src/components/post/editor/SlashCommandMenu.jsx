@@ -56,7 +56,7 @@ const SlashCommandMenu = forwardRef(function SlashCommandMenu({ items, command }
         >
           <span className={styles.formatIcon}>{item.icon}</span>
           <span className={styles.typeLabel}>{item.label}</span>
-          <kbd className={styles.shortcut}>{item.shortcut}</kbd>
+          {item.shortcut && <kbd className={styles.shortcut}>{item.shortcut}</kbd>}
         </button>
       ))}
     </div>

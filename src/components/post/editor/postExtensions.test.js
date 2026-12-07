@@ -50,6 +50,7 @@ describe('postContentExtensions', () => {
           'listItem',
           'blockquote',
           'entityMentionCard',
+          'image',
         ].sort(),
       )
     })
@@ -280,6 +281,99 @@ describe('postContentExtensions', () => {
       })
 
       expect(attrs).toMatchObject({ subtitle: null, thumbnailUrl: null, releaseGroupId: null })
+    })
+  })
+
+  describe('사진', () => {
+    const image = (src, width = 800, height = 600) => ({ type: 'image', attrs: { src, width, height } })
+    const SRC_A = 'https://img.comingg.com/posts/2026/12/a.webp'
+    const SRC_B = 'https://img.comingg.com/posts/2026/12/b.webp'
+
+    function sliceOf(json) {
+      const target = new Editor({ extensions: postContentExtensions, content: json })
+      const slice = target.state.doc.slice(0, target.state.doc.content.size)
+      target.destroy()
+      return slice
+    }
+
+    function transformPasted(slice) {
+      return editor.view.someProp('transformPasted', (f) => f(slice, editor.view))
+    }
+
+    function imageSrcs(slice) {
+      const srcs = []
+      slice.content.forEach((node) => {
+        if (node.type.name === 'image') srcs.push(node.attrs.src)
+      })
+      return srcs
+    }
+
+    it('image attrs는 src·width·height만 저장', () => {
+      createEditor({ type: 'doc', content: [{ type: 'image', attrs: { src: SRC_A, width: 800, height: 600, alt: 'x' } }] })
+
+      expect(editor.getJSON().content[0]).toEqual(image(SRC_A))
+    })
+
+    it('HTML 왕복하면 src·width·height 유지', () => {
+      createEditor({ type: 'doc', content: [image(SRC_A, 1200, 900)] })
+      const div = document.createElement('div')
+      div.innerHTML = editor.getHTML()
+
+      const doc = DOMParser.fromSchema(editor.schema).parse(div).toJSON()
+
+      expect(doc.content[0]).toEqual(image(SRC_A, 1200, 900))
+    })
+
+    it('외부 HTML의 <img>는 사진 노드가 되지 않음', () => {
+      createEditor()
+      const div = document.createElement('div')
+      div.innerHTML = `<p>글</p><img src="${SRC_A}" width="10" height="10">`
+
+      const doc = DOMParser.fromSchema(editor.schema).parse(div).toJSON()
+
+      expect(doc.content.some((node) => node.type === 'image')).toBe(false)
+    })
+
+    it('이미 본문에 있는 사진을 붙여넣으면 그 사진은 빠짐', () => {
+      createEditor({ type: 'doc', content: [image(SRC_A)] })
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A), image(SRC_B)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_B])
+    })
+
+    it('붙여넣어 10장을 넘는 사진은 빠짐', () => {
+      const nine = Array.from({ length: 9 }, (_, i) => image(`https://img.comingg.com/posts/${i}.webp`))
+      createEditor({ type: 'doc', content: nine })
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A), image(SRC_B)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_A])
+    })
+
+    it('본문에 없는 사진이면 붙여넣기 내용 그대로', () => {
+      createEditor()
+      const slice = sliceOf({ type: 'doc', content: [image(SRC_A)] })
+
+      expect(transformPasted(slice)).toBe(slice)
+    })
+
+    it('밖에서 파일을 끌어다 놓으면 넣지 않음', () => {
+      createEditor()
+      const event = { dataTransfer: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } }
+
+      const handled = editor.view.someProp('handleDrop', (f) => f(editor.view, event, sliceOf({ type: 'doc', content: [] }), false))
+
+      expect(handled).toBe(true)
+    })
+
+    it('밖에서 사진이 든 내용을 끌어다 놓으면 넣지 않음', () => {
+      createEditor()
+      const event = { dataTransfer: { files: [] } }
+
+      const handled = editor.view.someProp('handleDrop', (f) => f(editor.view, event, sliceOf({ type: 'doc', content: [image(SRC_A)] }), false))
+
+      expect(handled).toBe(true)
     })
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import PostContentView from './PostContentView'
 
@@ -104,6 +104,29 @@ describe('PostContentView', () => {
 
       expect(await screen.findByText('카드를 지운 본문')).toBeInTheDocument()
       expect(screen.queryByRole('img', { name: 'Spotify' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('사진', () => {
+    const imageDoc = {
+      type: 'doc',
+      content: [{ type: 'image', attrs: { src: 'https://img.comingg.com/posts/a.webp', width: 800, height: 600 } }],
+    }
+
+    it('image 노드를 본문 사진으로 표시하고 삭제 버튼은 없음', async () => {
+      renderView(imageDoc)
+
+      const img = await screen.findByRole('img', { name: '본문 사진' })
+      expect(img).toHaveAttribute('src', 'https://img.comingg.com/posts/a.webp')
+      expect(screen.queryByRole('button', { name: '사진 삭제' })).not.toBeInTheDocument()
+    })
+
+    it('불러오지 못하면 회색 박스로 바꿈', async () => {
+      renderView(imageDoc)
+
+      fireEvent.error(await screen.findByRole('img', { name: '본문 사진' }))
+
+      expect(await screen.findByRole('img', { name: '불러오지 못한 사진' })).toBeInTheDocument()
     })
   })
 })

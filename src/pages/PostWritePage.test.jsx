@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import PostWritePage from './PostWritePage'
 import { createPost, getPost, updatePost } from '@/services/postApi'
+import useAuthStore from '@/stores/authStore'
 
 vi.mock('@/services/postApi', () => ({
   createPost: vi.fn(),
@@ -76,6 +77,7 @@ async function fillAndSubmit(user, contentJson) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  useAuthStore.setState(useAuthStore.getInitialState(), true)
   editor.props = null
   createPost.mockResolvedValue({ id: 10 })
   updatePost.mockResolvedValue({})
@@ -155,6 +157,7 @@ describe('PostWritePage', () => {
 
     it.each([
       ['CONTENT_INVALID_FORMAT', '지원하지 않는 서식이 있어요. 붙여넣은 내용을 확인해주세요.'],
+      ['CONTENT_IMAGE_INVALID', '올릴 수 없는 사진이 있어요. 사진을 지우고 다시 넣어주세요.'],
       ['POST_COVER_CONCERT_NOT_TAGGED', '대표 공연이 본문에 없어요. 대표 공연을 다시 골라주세요.'],
       ['UNKNOWN_ERROR', '게시글 등록에 실패했습니다. 잠시 후 다시 시도해주세요.'],
     ])('등록 실패 코드가 %s이면 안내 문구 표시', async (code, message) => {
@@ -165,6 +168,51 @@ describe('PostWritePage', () => {
       await fillAndSubmit(user, ONE_CONCERT_DOC)
 
       expect(await screen.findByText(message)).toBeInTheDocument()
+    })
+  })
+
+  describe('사진', () => {
+    it('imageUploadEnabled가 true면 에디터에 사진 purpose POST를 전달', () => {
+      useAuthStore.setState({ user: { id: 1, nickname: '회원', imageUploadEnabled: true } })
+      renderPage()
+
+      expect(editor.props.imagePurpose).toBe('POST')
+    })
+
+    it.each([
+      ['false', { id: 1, nickname: '회원', imageUploadEnabled: false }],
+      ['없음', { id: 1, nickname: '회원' }],
+    ])('imageUploadEnabled가 %s이면 사진 메뉴를 끔', (_label, user) => {
+      useAuthStore.setState({ user })
+      renderPage()
+
+      expect(editor.props.imagePurpose).toBeNull()
+    })
+
+    it('사진을 올리는 중이면 등록 버튼 비활성화', () => {
+      renderPage()
+
+      typeContent(createDoc({ type: 'imageUploading', attrs: { uploadId: 'u1' } }))
+
+      expect(screen.getByRole('button', { name: '사진 올리는 중...' })).toBeDisabled()
+    })
+
+    it('사진 오류를 받으면 안내 문구 표시', () => {
+      renderPage()
+
+      act(() => editor.props.onImageError('20MB 이하의 사진만 올릴 수 있어요.'))
+
+      expect(screen.getByText('20MB 이하의 사진만 올릴 수 있어요.')).toBeInTheDocument()
+    })
+
+    it('사진만 있는 본문도 등록 가능', async () => {
+      const user = userEvent.setup()
+      renderPage()
+      const imageOnly = { type: 'doc', content: [{ type: 'image', attrs: { src: 'https://img.comingg.com/posts/a.webp', width: 10, height: 10 } }] }
+
+      await fillAndSubmit(user, imageOnly)
+
+      expect(createPost.mock.calls[0][0].content).toEqual(imageOnly)
     })
   })
 

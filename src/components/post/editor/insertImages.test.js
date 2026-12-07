@@ -1,0 +1,139 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Editor } from '@tiptap/core'
+
+import { prepareAdminImage, prepareMemberImage, uploadImage } from '@/utils/imageUpload'
+import { ImageUploading } from './imageExtensions'
+import { insertImages } from './insertImages'
+import { postContentExtensions } from './postExtensions'
+
+vi.mock('@/utils/imageUpload', () => ({
+  prepareMemberImage: vi.fn(),
+  prepareAdminImage: vi.fn(),
+  uploadImage: vi.fn(),
+  imageUploadErrorMessage: (error) => `오류:${error.message}`,
+}))
+
+let editor
+
+const p = (text) => ({ type: 'paragraph', content: text ? [{ type: 'text', text }] : undefined })
+const image = (src) => ({ type: 'image', attrs: { src, width: 10, height: 10 } })
+const file = (name) => new File(['x'], name, { type: 'image/jpeg' })
+const types = () => editor.getJSON().content.map((node) => node.type)
+
+function createEditor(content) {
+  editor = new Editor({ extensions: [...postContentExtensions, ImageUploading], content: { type: 'doc', content } })
+  return editor
+}
+
+function deferred() {
+  let resolve
+  let reject
+  const promise = new Promise((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:preview'), revokeObjectURL: vi.fn() })
+  prepareMemberImage.mockImplementation(async (f) => ({ blob: f, width: 2048, height: 1536 }))
+  prepareAdminImage.mockImplementation(async (f) => ({ blob: f, width: 4000, height: 3000 }))
+  uploadImage.mockImplementation(async (blob) => `https://img.comingg.com/posts/${blob.name}`)
+})
+
+afterEach(() => {
+  editor?.destroy()
+  editor = undefined
+  vi.unstubAllGlobals()
+})
+
+describe('insertImages', () => {
+  it('고른 순서대로 현재 블록 뒤에 사진과 빈 문단을 넣음', async () => {
+    createEditor([p('첫 줄'), p('둘째 줄')])
+    editor.commands.setTextSelection(2)
+
+    await insertImages(editor, [file('a.webp'), file('b.webp')], { purpose: 'POST' })
+
+    expect(editor.getJSON().content).toEqual([
+      p('첫 줄'),
+      { type: 'image', attrs: { src: 'https://img.comingg.com/posts/a.webp', width: 2048, height: 1536 } },
+      { type: 'paragraph' },
+      { type: 'image', attrs: { src: 'https://img.comingg.com/posts/b.webp', width: 2048, height: 1536 } },
+      { type: 'paragraph' },
+      p('둘째 줄'),
+    ])
+    expect(uploadImage).toHaveBeenCalledWith(expect.any(File), 'POST')
+  })
+
+  it('올리는 동안 자리표시가 있고 끝나면 사진으로 바뀜', async () => {
+    createEditor([p('글')])
+    const upload = deferred()
+    uploadImage.mockReturnValue(upload.promise)
+
+    const done = insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+    await vi.waitFor(() => expect(uploadImage).toHaveBeenCalled())
+
+    expect(types()).toEqual(['paragraph', 'imageUploading', 'paragraph'])
+    expect(editor.getJSON().content[1].attrs).toMatchObject({ width: 2048, height: 1536, previewSrc: 'blob:preview' })
+
+    upload.resolve('https://img.comingg.com/posts/a.webp')
+    await done
+
+    expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview')
+  })
+
+  it('실패하면 자리표시와 빈 문단을 지우고 오류를 알림', async () => {
+    createEditor([p('글')])
+    uploadImage.mockRejectedValue(new Error('네트워크'))
+    const onError = vi.fn()
+
+    await insertImages(editor, [file('a.webp')], { purpose: 'POST', onError })
+
+    expect(editor.getJSON().content).toEqual([p('글')])
+    expect(onError).toHaveBeenCalledWith('오류:네트워크')
+  })
+
+  it('공지 사진이면 원본 그대로 NOTICE로 올림', async () => {
+    createEditor([p('글')])
+
+    await insertImages(editor, [file('a.png')], { purpose: 'NOTICE' })
+
+    expect(prepareAdminImage).toHaveBeenCalled()
+    expect(prepareMemberImage).not.toHaveBeenCalled()
+    expect(uploadImage).toHaveBeenCalledWith(expect.any(File), 'NOTICE')
+    expect(editor.getJSON().content[1].attrs).toMatchObject({ width: 4000, height: 3000 })
+  })
+
+  it('남은 장수를 넘게 고르면 앞의 사진만 넣고 알림', async () => {
+    createEditor([...Array.from({ length: 8 }, (_, i) => image(`https://img.comingg.com/posts/${i}.webp`)), p('글')])
+    const onError = vi.fn()
+
+    await insertImages(editor, [file('a.webp'), file('b.webp'), file('c.webp')], { purpose: 'POST', onError })
+
+    expect(uploadImage).toHaveBeenCalledTimes(2)
+    expect(types().filter((t) => t === 'image')).toHaveLength(10)
+    expect(onError).toHaveBeenCalledWith('사진은 10장까지 넣을 수 있어요. 앞의 2장만 넣었어요.')
+  })
+
+  it('이미 10장이면 넣지 않고 알림', async () => {
+    createEditor(Array.from({ length: 10 }, (_, i) => image(`https://img.comingg.com/posts/${i}.webp`)))
+    const onError = vi.fn()
+
+    await insertImages(editor, [file('a.webp')], { purpose: 'POST', onError })
+
+    expect(prepareMemberImage).not.toHaveBeenCalled()
+    expect(onError).toHaveBeenCalledWith('사진은 10장까지 넣을 수 있어요.')
+  })
+
+  it('자리표시를 넣고 바꾸는 동작은 되돌리기 기록에 남지 않음', async () => {
+    createEditor([p('글')])
+
+    await insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+    editor.commands.undo()
+
+    expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
+  })
+})

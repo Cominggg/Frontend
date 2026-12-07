@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import PostEditor from '@/components/post/editor/PostEditor'
 import { isContentEmpty } from '@/components/post/editor/extractEntityTags'
+import { hasUploadingImage } from '@/components/post/editor/imageExtensions'
 import { isContentJsonTooLong } from '@/components/post/editor/postContentLength'
 import { POST_CONTENT_MAX_LENGTH } from '@/constants/post'
 import { ROUTES } from '@/constants/routes'
@@ -17,6 +18,7 @@ const EMPTY_FORM = { title: '', content: null, active: true }
 const SUBMIT_ERROR_MESSAGE = {
   CONTENT_INVALID_FORMAT: '지원하지 않는 서식이 있어요. 붙여넣은 내용을 확인해주세요.',
   CONTENT_TOO_LONG: '본문이 너무 길어요. 글자 수를 줄여주세요.',
+  CONTENT_IMAGE_INVALID: '올릴 수 없는 사진이 있어요. 사진을 지우고 다시 넣어주세요.',
 }
 
 function AdminNoticeFormPage() {
@@ -51,8 +53,11 @@ function AdminNoticeFormPage() {
     setError('')
   }
 
+  const isUploadingImage = hasUploadingImage(form.content)
+
   async function handleSubmit(e) {
     e.preventDefault()
+    if (isUploadingImage) return
     if (contentLength > POST_CONTENT_MAX_LENGTH) {
       setError(`내용은 ${POST_CONTENT_MAX_LENGTH.toLocaleString()}자를 넘을 수 없습니다.`)
       return
@@ -88,7 +93,7 @@ function AdminNoticeFormPage() {
           공지사항 관리
         </Link>
         <h1 className={styles.pageTitle}>{isEdit ? '공지 수정' : '새 공지 작성'}</h1>
-        <p className={styles.pageDesc}>게시글과 같은 서식과 공연·아티스트·음악 카드를 쓸 수 있습니다.</p>
+        <p className={styles.pageDesc}>게시글과 같은 서식과 공연·아티스트·음악 카드, 사진('/' 메뉴)을 쓸 수 있습니다.</p>
       </div>
 
       <form onSubmit={handleSubmit} className={styles.form}>
@@ -117,6 +122,8 @@ function AdminNoticeFormPage() {
                   onChange={(json) => setField('content', json)}
                   onCharacterCountChange={setContentLength}
                   tagLimit={false}
+                  imagePurpose="NOTICE"
+                  onImageError={setError}
                 />
                 <span className={contentLength > POST_CONTENT_MAX_LENGTH ? noticeStyles.countOver : noticeStyles.count}>
                   {contentLength.toLocaleString()} / {POST_CONTENT_MAX_LENGTH.toLocaleString()}자
@@ -143,9 +150,9 @@ function AdminNoticeFormPage() {
           <button
             type="submit"
             className={styles.btnSubmit}
-            disabled={loadingNotice || saving || Boolean(savedMsg) || !form.title.trim() || isContentEmpty(form.content)}
+            disabled={loadingNotice || saving || Boolean(savedMsg) || isUploadingImage || !form.title.trim() || isContentEmpty(form.content)}
           >
-            {saving ? '저장 중...' : '저장'}
+            {saving ? '저장 중...' : isUploadingImage ? '사진 올리는 중...' : '저장'}
           </button>
         </div>
       </form>

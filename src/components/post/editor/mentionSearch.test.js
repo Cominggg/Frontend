@@ -39,6 +39,16 @@ describe('filterFormatOptions', () => {
   it('전체 목록은 FORMAT_OPTIONS와 같음', () => {
     expect(filterFormatOptions('')).toBe(FORMAT_OPTIONS)
   })
+
+  it('image 옵션이 켜지면 서식 뒤에 사진 항목 추가', () => {
+    const result = filterFormatOptions('', { image: true })
+
+    expect(result.map((o) => o.label)).toEqual([...FORMAT_OPTIONS.map((o) => o.label), '사진'])
+  })
+
+  it('image 옵션이 켜져도 쿼리로 거름', () => {
+    expect(filterFormatOptions('사', { image: true }).map((o) => o.format)).toEqual(['image'])
+  })
 })
 
 describe('isTagQuery', () => {

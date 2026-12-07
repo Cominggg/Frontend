@@ -1,0 +1,106 @@
+import { POST_IMAGE_MAX_COUNT } from '@/constants/post'
+import {
+  imageUploadErrorMessage,
+  prepareAdminImage,
+  prepareMemberImage,
+  uploadImage,
+} from '@/utils/imageUpload'
+import { countImages } from './imageExtensions'
+
+// 자리표시를 넣고 바꾸는 트랜잭션은 되돌리기 기록에 남기지 않는다.
+// 되돌리기로 자리표시가 되살아나면 끝나지 않는 업로드가 남아 등록 버튼이 계속 막히기 때문이다
+function dispatch(editor, build) {
+  if (editor.isDestroyed) return
+  const tr = editor.state.tr
+  if (build(tr) === false) return
+  tr.setMeta('addToHistory', false)
+  editor.view.dispatch(tr)
+}
+
+function findPlaceholder(doc, uploadId) {
+  let found = null
+  doc.forEach((node, offset) => {
+    if (node.type.name === 'imageUploading' && node.attrs.uploadId === uploadId) found = { node, pos: offset }
+  })
+  return found
+}
+
+// 커서가 있는 최상위 블록 바로 뒤 (사진·언급 카드를 선택 중이면 그 뒤)
+function afterCurrentBlock(selection) {
+  return selection.$from.depth === 0 ? selection.to : selection.$from.after(1)
+}
+
+function updatePlaceholder(editor, uploadId, attrs) {
+  dispatch(editor, (tr) => {
+    const target = findPlaceholder(tr.doc, uploadId)
+    if (!target) return false
+    tr.setNodeMarkup(target.pos, undefined, { ...target.node.attrs, ...attrs })
+  })
+}
+
+function replacePlaceholder(editor, uploadId, imageAttrs) {
+  dispatch(editor, (tr) => {
+    const target = findPlaceholder(tr.doc, uploadId)
+    if (!target) return false
+    tr.replaceWith(target.pos, target.pos + target.node.nodeSize, editor.schema.nodes.image.create(imageAttrs))
+  })
+}
+
+// 실패하면 자리표시와, 함께 넣은 빈 문단(아직 비어 있으면)을 지운다
+function removePlaceholder(editor, uploadId) {
+  dispatch(editor, (tr) => {
+    const target = findPlaceholder(tr.doc, uploadId)
+    if (!target) return false
+    let end = target.pos + target.node.nodeSize
+    const next = tr.doc.nodeAt(end)
+    if (next?.type.name === 'paragraph' && next.content.size === 0) end += next.nodeSize
+    tr.delete(target.pos, end)
+  })
+}
+
+async function uploadOne(editor, file, uploadId, purpose) {
+  let previewSrc = null
+  try {
+    // 회원 사진은 줄이고 다시 인코딩(메타데이터 제거), 공지 사진(관리자)은 원본 그대로
+    const prepare = purpose === 'NOTICE' ? prepareAdminImage : prepareMemberImage
+    const { blob, width, height } = await prepare(file)
+    previewSrc = URL.createObjectURL(blob)
+    updatePlaceholder(editor, uploadId, { width, height, previewSrc })
+    const src = await uploadImage(blob, purpose)
+    replacePlaceholder(editor, uploadId, { src, width, height })
+    return null
+  } catch (error) {
+    removePlaceholder(editor, uploadId)
+    return imageUploadErrorMessage(error)
+  } finally {
+    if (previewSrc) URL.revokeObjectURL(previewSrc)
+  }
+}
+
+// "사진 넣기" (post-content.md) — 고른 순서대로 현재 블록 뒤에 넣고, 사진마다 빈 문단을 붙인다.
+// 남은 장수를 넘는 사진은 넣지 않는다. 오류 문구는 onError로 알린다
+export async function insertImages(editor, files, { purpose, onError }) {
+  const remaining = POST_IMAGE_MAX_COUNT - countImages(editor.state.doc)
+  if (remaining <= 0) {
+    onError?.(`사진은 ${POST_IMAGE_MAX_COUNT}장까지 넣을 수 있어요.`)
+    return
+  }
+  const picked = files.slice(0, remaining)
+  if (files.length > remaining) {
+    onError?.(`사진은 ${POST_IMAGE_MAX_COUNT}장까지 넣을 수 있어요. 앞의 ${remaining}장만 넣었어요.`)
+  }
+
+  const uploadIds = picked.map(() => crypto.randomUUID())
+  const { schema } = editor
+  dispatch(editor, (tr) => {
+    const nodes = uploadIds.flatMap((uploadId) => [
+      schema.nodes.imageUploading.create({ uploadId }),
+      schema.nodes.paragraph.create(),
+    ])
+    tr.insert(afterCurrentBlock(tr.selection), nodes)
+  })
+
+  const errors = await Promise.all(picked.map((file, i) => uploadOne(editor, file, uploadIds[i], purpose)))
+  const firstError = errors.find(Boolean)
+  if (firstError) onError?.(firstError)
+}

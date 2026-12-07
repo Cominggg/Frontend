@@ -5,12 +5,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import CoverConcertPicker from '@/components/post/CoverConcertPicker'
 import PostEditor from '@/components/post/editor/PostEditor'
 import { extractEntityTags, isContentEmpty } from '@/components/post/editor/extractEntityTags'
+import { hasUploadingImage } from '@/components/post/editor/imageExtensions'
 import { isContentJsonTooLong } from '@/components/post/editor/postContentLength'
 import BackButton from '@/components/ui/BackButton'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import usePageMeta from '@/hooks/usePageMeta'
 import { createPost, getPost, updatePost } from '@/services/postApi'
+import useAuthStore from '@/stores/authStore'
 import { ROUTES } from '@/constants/routes'
 import {
   POST_CATEGORY_LABEL,
@@ -30,6 +32,7 @@ const COVER_PICKER_MIN_CONCERTS = 2
 const SUBMIT_ERROR_MESSAGE = {
   CONTENT_INVALID_FORMAT: '지원하지 않는 서식이 있어요. 붙여넣은 내용을 확인해주세요.',
   CONTENT_TOO_LONG: '본문이 너무 길어요. 글자 수를 줄여주세요.',
+  CONTENT_IMAGE_INVALID: '올릴 수 없는 사진이 있어요. 사진을 지우고 다시 넣어주세요.',
   POST_CONCERT_TAG_HIDDEN: '지금은 언급할 수 없는 공연이 있어요. 해당 공연 카드를 지워주세요.',
   POST_COVER_CONCERT_NOT_TAGGED: '대표 공연이 본문에 없어요. 대표 공연을 다시 골라주세요.',
 }
@@ -50,6 +53,8 @@ function PostWritePage() {
   const [coverConcertId, setCoverConcertId] = useState(null)
   const [formReady, setFormReady] = useState(!isEditMode)
   const editorRef = useRef(null)
+  // 회원 사진 업로드가 열려 있을 때만 '/' 메뉴에 사진이 보인다 (image-policy.md "공개 순서")
+  const imageUploadEnabled = useAuthStore((s) => s.user?.imageUploadEnabled === true)
 
   const { data: existingPost, isLoading: isLoadingPost, isError: isPostError } = useQuery({
     queryKey: ['post', postId],
@@ -79,6 +84,7 @@ function PostWritePage() {
   const isContentTooLong = contentLength > POST_CONTENT_MAX_LENGTH
   const isContentNearLimit = contentLength >= CONTENT_NEAR_LIMIT_LENGTH
   const isTagOver = entityTags.length > POST_ENTITY_TAG_MAX_COUNT
+  const isUploadingImage = hasUploadingImage(contentJson)
   const backFallback = isEditMode ? ROUTES.COMMUNITY_DETAIL(postId) : ROUTES.COMMUNITY
 
   usePageMeta({
@@ -113,6 +119,7 @@ function PostWritePage() {
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
   function handleSubmit() {
+    if (isUploadingImage) return
     if (!title.trim()) {
       setError('제목을 입력해주세요.')
       return
@@ -233,6 +240,8 @@ function PostWritePage() {
               content={contentJson}
               onChange={setContentJson}
               onCharacterCountChange={setContentLength}
+              imagePurpose={imageUploadEnabled ? 'POST' : null}
+              onImageError={setError}
             />
           </div>
 
@@ -291,9 +300,9 @@ function PostWritePage() {
             type="button"
             size="md"
             onClick={handleSubmit}
-            disabled={isSubmitting || isContentTooLong}
+            disabled={isSubmitting || isContentTooLong || isUploadingImage}
           >
-            {isSubmitting ? '저장 중...' : isEditMode ? '수정 완료' : '등록'}
+            {isSubmitting ? '저장 중...' : isUploadingImage ? '사진 올리는 중...' : isEditMode ? '수정 완료' : '등록'}
           </Button>
         </div>
       </div>

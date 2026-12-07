@@ -19,6 +19,7 @@ const card = () => ({
   type: 'entityMentionCard',
   attrs: { entityType: 'ARTIST', entityId: 1, title: 'YOASOBI', subtitle: null, thumbnailUrl: null, releaseGroupId: null },
 })
+const img = () => ({ type: 'image', attrs: { src: 'https://img.comingg.com/posts/a.webp', width: 800, height: 600 } })
 const doc = (...content) => ({ type: 'doc', content })
 
 describe('countPostContentLength', () => {
@@ -37,6 +38,8 @@ describe('countPostContentLength', () => {
     ['N12', doc(p('ab', text('c', [{ type: 'bold' }]))), 3],
     ['N13', doc(p('  a  b  ')), 4],
     ['N14', doc(p('😀')), 2],
+    ['사진 사이', doc(p('a'), img(), p('b')), 3],
+    ['사진만', doc(img()), 0],
   ])('%s: 글자 수 계산', (_id, content, expected) => {
     expect(countPostContentLength(content)).toBe(expected)
   })
