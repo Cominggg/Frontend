@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
 import AppDatePicker from '@/components/ui/AppDatePicker'
 import AddArtistModal from '@/components/concert/AddArtistModal'
-import { ImageUrlsEditor, BookingLinksEditor } from './AdminConcertEditors'
+import { BookingLinksEditor, PosterUploadField } from './AdminConcertEditors'
 import { createConcert, addConcertArtist } from '@/services/adminApi'
 import { ROUTES } from '@/constants/routes'
 import styles from './AdminFormPage.module.css'
@@ -17,8 +17,10 @@ const EMPTY_FORM = {
   posterUrl: '', price: '',
   ticketOpenAt: '',
   bookingLinks: [],
-  imageUrls: [],
 }
+
+// 포스터는 CONCERT_POSTER 업로드 URL만 받는다 (admin.md "포스터 URL 규칙")
+const POSTER_INVALID_MESSAGE = '포스터를 저장하지 못했습니다. 포스터를 다시 올려주세요.'
 
 function AdminConcertCreatePage() {
   const navigate = useNavigate()
@@ -26,6 +28,7 @@ function AdminConcertCreatePage() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [posterUploading, setPosterUploading] = useState(false)
 
   const [pendingArtists, setPendingArtists] = useState([])
   const [showAddArtist, setShowAddArtist] = useState(false)
@@ -43,7 +46,6 @@ function AdminConcertCreatePage() {
     setSaving(true)
     setError('')
     try {
-      const validImageUrls = form.imageUrls.filter((u) => u.trim())
       const validBookingLinks = form.bookingLinks.filter((l) => l.url.trim())
 
       const { concertId } = await createConcert({
@@ -52,11 +54,10 @@ function AdminConcertCreatePage() {
         startDate: form.startDate,
         endDate: form.endDate,
         venueName: form.venueName.trim(),
-        posterUrl: form.posterUrl.trim() || undefined,
+        posterUrl: form.posterUrl || undefined,
         price: form.price.trim() || undefined,
         ticketOpenAt: form.ticketOpenAt ? `${form.ticketOpenAt}:00` : undefined,
         bookingLinks: validBookingLinks.length > 0 ? validBookingLinks : undefined,
-        imageUrls: validImageUrls.length > 0 ? validImageUrls : undefined,
       })
 
       await Promise.allSettled(
@@ -64,8 +65,10 @@ function AdminConcertCreatePage() {
       )
 
       navigate(ROUTES.ADMIN_CONCERT_EDIT(concertId))
-    } catch {
-      setError('공연 등록에 실패했습니다. 다시 시도해주세요.')
+    } catch (err) {
+      setError(err.response?.data?.code === 'CONCERT_POSTER_INVALID'
+        ? POSTER_INVALID_MESSAGE
+        : '공연 등록에 실패했습니다. 다시 시도해주세요.')
       setSaving(false)
     }
   }
@@ -159,16 +162,14 @@ function AdminConcertCreatePage() {
                 showTime
               />
             </div>
-            <label className={`${styles.field} ${styles.fieldFull}`}>
-              <span className={styles.fieldLabel}>포스터 URL</span>
-              <input
-                type="url"
-                className={styles.input}
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <span className={styles.fieldLabel}>포스터</span>
+              <PosterUploadField
                 value={form.posterUrl}
-                onChange={(e) => setField('posterUrl', e.target.value)}
-                placeholder="https://..."
+                onChange={(url) => setField('posterUrl', url)}
+                onUploadingChange={setPosterUploading}
               />
-            </label>
+            </div>
           </div>
         </section>
 
@@ -177,14 +178,6 @@ function AdminConcertCreatePage() {
           <BookingLinksEditor
             links={form.bookingLinks}
             onChange={(links) => setField('bookingLinks', links)}
-          />
-        </section>
-
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>공연 정보 이미지</h2>
-          <ImageUrlsEditor
-            urls={form.imageUrls}
-            onChange={(urls) => setField('imageUrls', urls)}
           />
         </section>
 
@@ -225,7 +218,7 @@ function AdminConcertCreatePage() {
         {error && <p className={styles.errorMsg}>{error}</p>}
 
         <div className={styles.formFooter}>
-          <button type="submit" className={styles.btnSubmit} disabled={saving || !isValid}>
+          <button type="submit" className={styles.btnSubmit} disabled={saving || posterUploading || !isValid}>
             {saving ? '등록 중...' : '공연 등록'}
           </button>
         </div>

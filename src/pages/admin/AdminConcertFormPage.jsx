@@ -5,7 +5,7 @@ import ArtistAliasName from '@/components/artist/ArtistAliasName'
 import Badge from '@/components/ui/Badge'
 import AppDatePicker from '@/components/ui/AppDatePicker'
 import AddArtistModal from '@/components/concert/AddArtistModal'
-import { ImageUrlsEditor, BookingLinksEditor } from './AdminConcertEditors'
+import { BookingLinksEditor, PosterUploadField } from './AdminConcertEditors'
 import { getAdminConcert, updateConcert, updateConcertState, triggerConcertSetlistCollect, removeConcertArtist } from '@/services/adminApi'
 import { ROUTES } from '@/constants/routes'
 import styles from './AdminFormPage.module.css'
@@ -24,9 +24,10 @@ const EMPTY_FORM = {
   posterUrl: '', price: '',
   ticketOpenAt: '',
   bookingLinks: [],
-  imageUrls: [],
 }
 
+// 포스터는 CONCERT_POSTER 업로드 URL만 받는다 (admin.md "포스터 URL 규칙")
+const POSTER_INVALID_MESSAGE = '포스터를 저장하지 못했습니다. 포스터를 다시 올려주세요.'
 
 function AdminConcertFormPage() {
   const { id } = useParams()
@@ -37,6 +38,9 @@ function AdminConcertFormPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [savedMsg, setSavedMsg] = useState('')
+  // 불러온 포스터. 바꾸지 않았으면 posterUrl을 보내지 않아 기존 값을 유지한다
+  const [loadedPosterUrl, setLoadedPosterUrl] = useState('')
+  const [posterUploading, setPosterUploading] = useState(false)
 
   const [pendingStatus, setPendingStatus] = useState('UPCOMING')
   const [stateChanging, setStateChanging] = useState(false)
@@ -66,8 +70,8 @@ function AdminConcertFormPage() {
           name: l.name ?? '',
           url: l.url ?? '',
         })),
-        imageUrls: concert.imageUrls ?? [],
       })
+      setLoadedPosterUrl(concert.posterUrl ?? '')
       setCurrentStatus(concert.status ?? 'UPCOMING')
       setPendingStatus(concert.status ?? 'UPCOMING')
       setArtists(concert.artists ?? [])
@@ -90,16 +94,19 @@ function AdminConcertFormPage() {
         startDate: form.startDate || undefined,
         endDate: form.endDate || undefined,
         venueName: form.venueName.trim() || undefined,
-        posterUrl: form.posterUrl.trim() || undefined,
+        // 바꿨으면 새 업로드 URL, 지웠으면 ""(삭제), 그대로면 생략(유지)
+        posterUrl: form.posterUrl === loadedPosterUrl ? undefined : form.posterUrl,
         price: form.price.trim() || undefined,
         ticketOpenAt: form.ticketOpenAt ? `${form.ticketOpenAt}:00` : null,
         bookingLinks: form.bookingLinks.length > 0 ? form.bookingLinks : undefined,
-        imageUrls: form.imageUrls,
       })
+      setLoadedPosterUrl(form.posterUrl)
       setSavedMsg('저장되었습니다.')
       setTimeout(() => setSavedMsg(''), 3000)
-    } catch {
-      setError('저장에 실패했습니다. 다시 시도해주세요.')
+    } catch (err) {
+      setError(err.response?.data?.code === 'CONCERT_POSTER_INVALID'
+        ? POSTER_INVALID_MESSAGE
+        : '저장에 실패했습니다. 다시 시도해주세요.')
     } finally {
       setSaving(false)
     }
@@ -232,16 +239,14 @@ function AdminConcertFormPage() {
                 showTime
               />
             </div>
-            <label className={`${styles.field} ${styles.fieldFull}`}>
-              <span className={styles.fieldLabel}>포스터 URL</span>
-              <input
-                type="url"
-                className={styles.input}
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <span className={styles.fieldLabel}>포스터</span>
+              <PosterUploadField
                 value={form.posterUrl}
-                onChange={(e) => setField('posterUrl', e.target.value)}
-                placeholder="https://..."
+                onChange={(url) => setField('posterUrl', url)}
+                onUploadingChange={setPosterUploading}
               />
-            </label>
+            </div>
           </div>
         </section>
 
@@ -250,14 +255,6 @@ function AdminConcertFormPage() {
           <BookingLinksEditor
             links={form.bookingLinks}
             onChange={(links) => setField('bookingLinks', links)}
-          />
-        </section>
-
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>공연 정보 이미지</h2>
-          <ImageUrlsEditor
-            urls={form.imageUrls}
-            onChange={(urls) => setField('imageUrls', urls)}
           />
         </section>
 
@@ -297,7 +294,7 @@ function AdminConcertFormPage() {
 
         <div className={styles.formFooter}>
           {savedMsg && <span className={styles.savedMsg}>{savedMsg}</span>}
-          <button type="submit" className={styles.btnSubmit} disabled={saving || !form.title.trim()}>
+          <button type="submit" className={styles.btnSubmit} disabled={saving || posterUploading || !form.title.trim()}>
             {saving ? '저장 중...' : '수정 저장'}
           </button>
         </div>

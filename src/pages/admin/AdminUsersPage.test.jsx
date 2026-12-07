@@ -3,13 +3,14 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AdminUsersPage from './AdminUsersPage'
-import { liftSuspension, searchUsers, suspendUser, withdrawUser } from '@/services/adminApi'
+import { deleteUserProfileImage, liftSuspension, searchUsers, suspendUser, withdrawUser } from '@/services/adminApi'
 
 vi.mock('@/services/adminApi', () => ({
   searchUsers: vi.fn(),
   suspendUser: vi.fn(),
   liftSuspension: vi.fn(),
   withdrawUser: vi.fn(),
+  deleteUserProfileImage: vi.fn(),
 }))
 
 const ACTIVE_USER = {
@@ -343,6 +344,77 @@ describe('AdminUsersPage', () => {
       await waitFor(() => expect(searchUsers).toHaveBeenCalledTimes(2))
       expect(searchUsers.mock.calls.every(([params]) => params.page >= 0)).toBe(true)
       expect(screen.getByText('1 / 2')).toBeInTheDocument()
+    })
+  })
+
+  describe('프로필 사진', () => {
+    const PHOTO_URL = 'https://img.comingg.com/profiles/2026/12/a.webp'
+
+    it('사진이 있으면 크게 보기 링크와 사진 삭제 버튼 표시', async () => {
+      searchUsers.mockResolvedValue(pageOf([{ ...ACTIVE_USER, profileImageUrl: PHOTO_URL }]))
+      renderPage()
+
+      const row = await findRow('하루')
+
+      expect(within(row).getByRole('link', { name: '하루 프로필 사진 크게 보기' })).toHaveAttribute('href', PHOTO_URL)
+      expect(within(row).getByRole('button', { name: '사진 삭제' })).toBeInTheDocument()
+    })
+
+    it('사진이 없으면 사진 삭제 버튼 없음', async () => {
+      searchUsers.mockResolvedValue(pageOf([{ ...ACTIVE_USER, profileImageUrl: null }]))
+      renderPage()
+
+      const row = await findRow('하루')
+
+      expect(within(row).queryByRole('button', { name: '사진 삭제' })).not.toBeInTheDocument()
+    })
+
+    it('관리자 회원도 사진이 있으면 사진 삭제만 표시', async () => {
+      searchUsers.mockResolvedValue(pageOf([{ ...ADMIN_USER, profileImageUrl: PHOTO_URL }]))
+      renderPage()
+
+      const row = await findRow('운영자')
+
+      expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['사진 삭제'])
+    })
+
+    it('확인하면 사진을 지우고 목록을 다시 조회', async () => {
+      const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+      searchUsers.mockResolvedValue(pageOf([{ ...ACTIVE_USER, profileImageUrl: PHOTO_URL }]))
+      deleteUserProfileImage.mockResolvedValue()
+      renderPage()
+      const row = await findRow('하루')
+
+      await user.click(within(row).getByRole('button', { name: '사진 삭제' }))
+
+      expect(deleteUserProfileImage).toHaveBeenCalledWith(1)
+      await waitFor(() => expect(searchUsers).toHaveBeenCalledTimes(2))
+    })
+
+    it('취소하면 지우지 않음', async () => {
+      const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(false)
+      searchUsers.mockResolvedValue(pageOf([{ ...ACTIVE_USER, profileImageUrl: PHOTO_URL }]))
+      renderPage()
+      const row = await findRow('하루')
+
+      await user.click(within(row).getByRole('button', { name: '사진 삭제' }))
+
+      expect(deleteUserProfileImage).not.toHaveBeenCalled()
+    })
+
+    it('삭제에 실패하면 안내 문구 표시', async () => {
+      const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+      searchUsers.mockResolvedValue(pageOf([{ ...ACTIVE_USER, profileImageUrl: PHOTO_URL }]))
+      deleteUserProfileImage.mockRejectedValue(new Error('500'))
+      renderPage()
+      const row = await findRow('하루')
+
+      await user.click(within(row).getByRole('button', { name: '사진 삭제' }))
+
+      expect(await screen.findByText('프로필 사진 삭제에 실패했습니다.')).toBeInTheDocument()
     })
   })
 })

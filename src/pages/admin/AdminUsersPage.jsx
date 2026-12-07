@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { searchUsers, suspendUser, liftSuspension, withdrawUser } from '@/services/adminApi'
+import Avatar from '@/components/ui/Avatar'
+import { deleteUserProfileImage, searchUsers, suspendUser, liftSuspension, withdrawUser } from '@/services/adminApi'
 import { REPORT_REASON_LABEL } from '@/constants/post'
 import { SUSPENSION_PERIODS, formatSuspensionPeriod, toSuspendBody } from '@/constants/suspension'
 import useModalA11y from '@/hooks/useModalA11y'
@@ -124,6 +125,12 @@ function AdminUsersPage() {
     runAction(() => liftSuspension(user.id), '정지 해제에 실패했습니다.')
   }
 
+  // 약관 제6조를 어긴 사진 신고·권리자 요청 처리용
+  function handleDeletePhoto(user) {
+    if (!window.confirm(`${user.nickname ?? user.email}의 프로필 사진을 삭제하시겠습니까?\n되돌릴 수 없습니다.`)) return
+    runAction(() => deleteUserProfileImage(user.id), '프로필 사진 삭제에 실패했습니다.')
+  }
+
   function handleWithdraw(user) {
     const message = `${user.nickname ?? user.email}(${user.email ?? '이메일 없음'})을 탈퇴 처리하시겠습니까?\n개인정보와 평점이 삭제되며 되돌릴 수 없습니다.`
     if (!window.confirm(message)) return
@@ -139,7 +146,7 @@ function AdminUsersPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>회원 관리</h1>
-        <p className={styles.pageDesc}>이메일·닉네임으로 회원을 찾아 정지·정지 해제·대리 탈퇴를 처리합니다. 탈퇴 회원은 검색되지 않습니다.</p>
+        <p className={styles.pageDesc}>이메일·닉네임으로 회원을 찾아 정지·정지 해제·대리 탈퇴, 프로필 사진 삭제를 처리합니다. 탈퇴 회원은 검색되지 않습니다.</p>
       </div>
 
       <form className={styles.searchRow} onSubmit={handleSearch} role="search">
@@ -170,6 +177,19 @@ function AdminUsersPage() {
             const suspended = user.status === 'SUSPENDED'
             return (
               <li key={user.id} className={styles.row}>
+                {user.profileImageUrl ? (
+                  <a
+                    href={user.profileImageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.photoLink}
+                    aria-label={`${user.nickname ?? user.email} 프로필 사진 크게 보기`}
+                  >
+                    <Avatar src={user.profileImageUrl} name={user.nickname} size={40} />
+                  </a>
+                ) : (
+                  <Avatar name={user.nickname} size={40} />
+                )}
                 <div className={styles.rowInfo}>
                   <div className={styles.rowTitle}>
                     <span className={styles.nickname}>{user.nickname ?? '가입 미완료'}</span>
@@ -185,19 +205,24 @@ function AdminUsersPage() {
                     {suspended && user.suspensionReason && ` · 사유 ${REPORT_REASON_LABEL[user.suspensionReason]}`}
                   </p>
                 </div>
-                {user.role !== 'ADMIN' && (
+                {(user.profileImageUrl || user.role !== 'ADMIN') && (
                   <div className={styles.rowActions}>
-                    {suspended ? (
+                    {user.profileImageUrl && (
+                      <button type="button" className={styles.btn} onClick={() => handleDeletePhoto(user)}>사진 삭제</button>
+                    )}
+                    {user.role !== 'ADMIN' && (suspended ? (
                       <>
                         <button type="button" className={styles.btn} onClick={() => handleLift(user)}>정지 해제</button>
                         <button type="button" className={styles.btn} onClick={() => setSuspendTarget(user)}>기간 변경</button>
                       </>
                     ) : (
                       <button type="button" className={styles.btn} onClick={() => setSuspendTarget(user)}>정지</button>
+                    ))}
+                    {user.role !== 'ADMIN' && (
+                      <button type="button" className={`${styles.btn} ${styles.btnDanger}`} onClick={() => handleWithdraw(user)}>
+                        대리 탈퇴
+                      </button>
                     )}
-                    <button type="button" className={`${styles.btn} ${styles.btnDanger}`} onClick={() => handleWithdraw(user)}>
-                      대리 탈퇴
-                    </button>
                   </div>
                 )}
               </li>
