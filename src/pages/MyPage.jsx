@@ -3,10 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
+import Avatar from '@/components/ui/Avatar'
 import Badge from '@/components/ui/Badge'
 import EmptyState from '@/components/ui/EmptyState'
 import Pagination from '@/components/ui/Pagination'
-import { getMe, updateMe, withdraw, updateMarketing } from '@/services/authApi'
+import { deleteProfileImage, getMe, setProfileImage, updateMe, withdraw, updateMarketing } from '@/services/authApi'
 import { getFollowingArtists, unfollowArtist } from '@/services/artistApi'
 import { getUpcomingConcerts } from '@/services/calendarApi'
 import { getConcertHistory, getMyInquiries } from '@/services/myApi'
@@ -14,6 +15,7 @@ import useAuthStore from '@/stores/authStore'
 import { ROUTES } from '@/constants/routes'
 import { getArtistColor } from '@/utils/artistColor'
 import { formatDate } from '@/utils/date'
+import { IMAGE_ACCEPT, imageUploadErrorMessage, prepareProfileImage, uploadImage } from '@/utils/imageUpload'
 import { HOME_PAGE_META } from '@/utils/pageMeta'
 import useHorizontalScrollBar from '@/hooks/useHorizontalScrollBar'
 import SpotifyLogo from '@/components/ui/SpotifyLogo'
@@ -207,7 +209,80 @@ function useModalFocusTrap(isOpen, onClose, modalRef) {
   }, [isOpen, onClose, modalRef])
 }
 
-function ProfileEditModal({ isOpen, onClose, user, onSave }) {
+// 프로필 사진 — 고르면 바로 512×512 webp로 만들어 올리고 연결한다(닉네임 저장과 별개).
+// 등록·변경은 imageUploadEnabled일 때만, 삭제는 사진이 있으면 언제나 (image-policy.md "공개 순서")
+function ProfilePhotoField({ user, onUpdated }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const fileInputRef = useRef(null)
+  const canUpload = user?.imageUploadEnabled === true
+  const hasPhoto = Boolean(user?.profileImageUrl)
+
+  if (!canUpload && !hasPhoto) return null
+
+  async function run(action) {
+    setBusy(true)
+    setError('')
+    try {
+      onUpdated(await action())
+    } catch (err) {
+      setError(imageUploadErrorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    run(async () => {
+      const { blob } = await prepareProfileImage(file)
+      const url = await uploadImage(blob, 'PROFILE')
+      return setProfileImage(url)
+    })
+  }
+
+  return (
+    <div className={styles.modalField}>
+      <span className={styles.modalLabel}>프로필 사진</span>
+      <div className={styles.photoRow}>
+        <Avatar src={user?.profileImageUrl} name={user?.nickname} size={64} />
+        <div className={styles.photoActions}>
+          {canUpload && (
+            <>
+              <button
+                type="button"
+                className={styles.photoBtn}
+                onClick={() => fileInputRef.current?.click()}
+                disabled={busy}
+              >
+                {busy ? '처리 중...' : hasPhoto ? '사진 변경' : '사진 등록'}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={IMAGE_ACCEPT}
+                hidden
+                aria-label="프로필 사진 선택"
+                onChange={handleFile}
+              />
+            </>
+          )}
+          {hasPhoto && (
+            <button type="button" className={styles.photoBtn} onClick={() => run(deleteProfileImage)} disabled={busy}>
+              사진 삭제
+            </button>
+          )}
+        </div>
+      </div>
+      <p className={styles.photoHint}>프로필 사진은 게시글·댓글 작성자 옆에 다른 회원에게 보여요.</p>
+      {error && <p className={styles.photoError} role="alert">{error}</p>}
+    </div>
+  )
+}
+
+function ProfileEditModal({ isOpen, onClose, user, onSave, onPhotoUpdated }) {
   const [nickname, setNickname] = useState(user?.nickname ?? '')
   const modalRef = useRef(null)
 
@@ -232,6 +307,8 @@ function ProfileEditModal({ isOpen, onClose, user, onSave }) {
         </button>
 
         <h2 id="profile-edit-title" className={styles.modalTitle}>프로필 수정</h2>
+
+        <ProfilePhotoField user={user} onUpdated={onPhotoUpdated} />
 
         <form onSubmit={handleSave}>
           {/* 닉네임 입력 */}
@@ -333,11 +410,7 @@ function MarketingToggle({ enabled, onToggle, loading }) {
 function ProfileCard({ user, onEditClick }) {
   return (
     <div className={styles.profileCard}>
-      <div className={styles.profileAvatar}>
-        <span className={styles.profileAvatarInitial}>
-          {user?.nickname?.charAt(0) ?? '?'}
-        </span>
-      </div>
+      <Avatar src={user?.profileImageUrl} name={user?.nickname ?? '?'} className={styles.profileAvatar} />
       <div className={styles.profileInfo}>
         <p className={styles.profileNickname}>{user?.nickname ?? ''}</p>
       </div>
@@ -353,6 +426,7 @@ function MyPage() {
   const { pathname } = useLocation()
   const queryClient = useQueryClient()
   const clearUser = useAuthStore((s) => s.clearUser)
+  const setAuthUser = useAuthStore((s) => s.setUser)
   const { ref: tabsRef, style: tabsFadeStyle } = useHorizontalScrollBar()
 
   const activeTab = useMemo(() => {
@@ -474,6 +548,11 @@ function MyPage() {
             onClose={() => setProfileEditOpen(false)}
             user={user}
             onSave={(body) => updateProfileMutation.mutate(body)}
+            onPhotoUpdated={(updated) => {
+              // 헤더는 authStore의 user를 쓰므로 함께 바꾼다
+              queryClient.setQueryData(['me'], updated)
+              setAuthUser(updated)
+            }}
           />
         )}
 

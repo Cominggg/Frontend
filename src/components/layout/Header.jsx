@@ -6,6 +6,7 @@ import { ROUTES } from '@/constants/routes'
 import useAuthStore from '@/stores/authStore'
 import useLoginModalStore from '@/stores/loginModalStore'
 import useThemeStore from '@/stores/themeStore'
+import Avatar from '@/components/ui/Avatar'
 import Logo from '@/components/ui/Logo'
 import InquiryModal from '@/components/ui/InquiryModal'
 import Switch from '@/components/ui/Switch'
@@ -145,6 +146,7 @@ function Header() {
                 aria-expanded={dropdownOpen}
                 aria-label="사용자 메뉴"
               >
+                <Avatar src={user.profileImageUrl} name={user.nickname} size={22} />
                 <span className={styles.avatarName}>{user.nickname}</span>
                 <svg className={styles.avatarChevron} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9" />
@@ -202,9 +204,7 @@ function Header() {
         <nav className={styles.mobileNav}>
           {user && user.role !== 'PENDING' && (
             <div className={styles.mobileNavUser}>
-              <span className={styles.mobileNavAvatar} aria-hidden="true">
-                {user.nickname?.charAt(0)}
-              </span>
+              <Avatar src={user.profileImageUrl} name={user.nickname} className={styles.mobileNavAvatar} />
               <span className={styles.mobileNavUserName}>{user.nickname}</span>
             </div>
           )}

@@ -43,19 +43,16 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1;
 }
 
 .profileAvatarImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.profileAvatarInitial {
-  font-size: 1.625rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1;
 }
 
 .profileInfo {
@@ -686,6 +683,50 @@
   color: var(--color-text);
 }
 
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.photoBtn {
+  padding: 0.4375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: none;
+  transition: border-color 0.15s;
+}
+
+.photoBtn:hover:not(:disabled) {
+  border-color: var(--color-accent-border);
+}
+
+.photoBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.photoHint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.photoError {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-destructive);
+}
+
 .modalInputWrap {
   position: relative;
 }
@@ -923,9 +964,6 @@
   .profileAvatar {
     width: 52px;
     height: 52px;
-  }
-
-  .profileAvatarInitial {
     font-size: 1.375rem;
   }
 

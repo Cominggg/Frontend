@@ -34,3 +34,14 @@ export async function devLogin(nickname, role) {
   const { data } = await api.post('/dev/login', { nickname, role })
   return data
 }
+
+// 프로필 사진 — purpose=PROFILE 업로드의 complete url을 연결한다. 응답은 GET /auth/me와 같은 구조
+export async function setProfileImage(imageUrl) {
+  const { data } = await api.put('/auth/me/profile-image', { imageUrl })
+  return data
+}
+
+export async function deleteProfileImage() {
+  const { data } = await api.delete('/auth/me/profile-image')
+  return data
+}
