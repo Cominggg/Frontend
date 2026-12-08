@@ -151,6 +151,7 @@ function ConcertDetailPage() {
   const setlist = setlistData?.tracks ?? []
   const setlistSourceUrl = setlistData?.sourceUrl
   const showPosterPlaceholder = !posterUrl || posterFailed
+  const hasSetlistTab = status === 'ENDED'
 
   const dateRange = endDate && endDate !== startDate
     ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
@@ -354,25 +355,26 @@ function ConcertDetailPage() {
 
         {/* 하단 탭 */}
         <div className={styles.tabSection}>
-          <div className={styles.tabBar}>
-            {/* 공연 상세 이미지(공연 정보 탭)는 없앴다 (Specification#5). 관련 게시글이 기본 탭 */}
-            <button
-              className={`${styles.tabBtn} ${activeTab === 'relatedPosts' ? styles.tabBtnActive : ''}`}
-              onClick={() => setActiveTab('relatedPosts')}
-            >
-              관련 게시글
-            </button>
-            {status === 'ENDED' && (
+          {/* 공연 상세 이미지(공연 정보 탭)는 없앴다 (Specification#5). 관련 게시글이 기본 탭이고,
+              셋리스트가 없어 탭이 하나뿐이면 탭 바 대신 섹션 제목을 보여 준다 */}
+          {hasSetlistTab && (
+            <div className={styles.tabBar}>
+              <button
+                className={`${styles.tabBtn} ${activeTab === 'relatedPosts' ? styles.tabBtnActive : ''}`}
+                onClick={() => setActiveTab('relatedPosts')}
+              >
+                관련 게시글
+              </button>
               <button
                 className={`${styles.tabBtn} ${activeTab === 'setlist' ? styles.tabBtnActive : ''}`}
                 onClick={() => setActiveTab('setlist')}
               >
                 셋리스트
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
-          {activeTab === 'setlist' && status === 'ENDED' && (
+          {activeTab === 'setlist' && hasSetlistTab && (
             <div className={styles.tabPanel}>
               {setlistPending ? (
                 <p className={styles.setlistEmpty} role="status">셋리스트를 불러오는 중이에요...</p>
@@ -414,7 +416,7 @@ function ConcertDetailPage() {
 
           {activeTab === 'relatedPosts' && (
             <div className={styles.tabPanel}>
-              <RelatedPostsSection entityType="CONCERT" entityId={id} limit={10} showHeading={false} />
+              <RelatedPostsSection entityType="CONCERT" entityId={id} limit={10} showHeading={!hasSetlistTab} />
             </div>
           )}
         </div>
