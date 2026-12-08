@@ -30,32 +30,30 @@ export function countImages(doc) {
 }
 
 // 같은 에디터에서 복사해 붙여넣은 사진은 src가 겹쳐 BE가 거부하므로 뺀다(잘라내기는 원본이 없어 통과).
-// 10장을 넘는 사진과 올리는 중 자리표시도 뺀다
-function filterPastedImages(slice, doc) {
+// 10장을 넘는 사진과 올리는 중 자리표시도 뺀다. 나머지 내용과 서식은 그대로 둔다
+export function filterPastedImages(slice, doc) {
   const srcs = new Set()
   doc.forEach((node) => {
     if (node.type.name === 'image') srcs.add(node.attrs.src)
   })
   let count = countImages(doc)
-  let removed = false
   const kept = []
-  slice.content.forEach((node) => {
-    if (node.type.name === 'imageUploading') {
-      removed = true
-      return
-    }
+  const keptIndexes = []
+  slice.content.forEach((node, _offset, index) => {
+    if (node.type.name === 'imageUploading') return
     if (node.type.name === 'image') {
-      if (srcs.has(node.attrs.src) || count >= POST_IMAGE_MAX_COUNT) {
-        removed = true
-        return
-      }
+      if (srcs.has(node.attrs.src) || count >= POST_IMAGE_MAX_COUNT) return
       srcs.add(node.attrs.src)
       count += 1
     }
     kept.push(node)
+    keptIndexes.push(index)
   })
-  // 앞뒤 노드를 뺐으면 열린 깊이가 맞지 않을 수 있어 닫힌 조각으로 넣는다
-  return removed ? new Slice(Fragment.fromArray(kept), 0, 0) : slice
+  if (kept.length === slice.content.childCount) return slice
+  // 첫·마지막 노드가 남았으면 원래 열린 깊이를 유지하고, 빠졌으면 새 끝 노드는 닫힌 노드다
+  const openStart = keptIndexes[0] === 0 ? slice.openStart : 0
+  const openEnd = keptIndexes.at(-1) === slice.content.childCount - 1 ? slice.openEnd : 0
+  return new Slice(Fragment.fromArray(kept), openStart, openEnd)
 }
 
 function sliceHasImage(slice) {

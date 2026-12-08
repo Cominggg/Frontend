@@ -208,6 +208,24 @@ describe('postContentExtensions', () => {
       expect(pasteParsed(editor, html, text)).toBeFalsy()
     })
 
+    it('이 에디터에서 사진이 포함된 범위를 복사해 붙여넣으면 겹치는 사진만 빼고 서식 유지', () => {
+      const src = 'https://img.comingg.com/posts/2026/12/a.webp'
+      createEditor({
+        type: 'doc',
+        content: [
+          ...FORMATTED_DOC.content,
+          { type: 'paragraph', content: [{ type: 'text', text: '굵게', marks: [{ type: 'bold' }] }] },
+          { type: 'image', attrs: { src, width: 10, height: 10 } },
+        ],
+      })
+      const { html, text } = copyAll(editor)
+      const slice = parseFromClipboard(editor.view, text, html, false, editor.state.selection.$from)
+
+      expect(slice.content.child(0).type.name).toBe('heading')
+      expect(slice.content.childCount).toBe(2)
+      expect(pasteParsed(editor, html, text)).toBeFalsy()
+    })
+
     it('다른 ProseMirror 에디터에서 복사한 내용이면 data-pm-slice가 있어도 일반 텍스트로 붙여넣음', () => {
       const other = new Editor({ extensions: postContentExtensions, content: FORMATTED_DOC })
       const { html, text } = copyAll(other)
