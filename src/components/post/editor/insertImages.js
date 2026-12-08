@@ -113,8 +113,16 @@ export async function insertImages(editor, files, { purpose, onError }) {
     errors.push(imageUploadErrorMessage(error))
   }
 
+  // 에디터가 사라졌으면(글쓰기 화면을 떠남) 남은 사진은 줄이지도 올리지도 않는다
+  const stopIfDestroyed = (fromIndex) => {
+    if (!editor.isDestroyed) return false
+    uploadIds.slice(fromIndex).forEach(finishUploadTracking)
+    return true
+  }
+
   for (const [i, file] of picked.entries()) {
     const uploadId = uploadIds[i]
+    if (stopIfDestroyed(i)) break
     let prepared
     try {
       prepared = await prepareOne(editor, file, uploadId, purpose)
@@ -122,6 +130,10 @@ export async function insertImages(editor, files, { purpose, onError }) {
       fail(uploadId, error)
       finishUploadTracking(uploadId)
       continue
+    }
+    if (stopIfDestroyed(i)) {
+      URL.revokeObjectURL(prepared.previewSrc)
+      break
     }
     const task = uploadPrepared(editor, uploadId, purpose, prepared)
       .catch((error) => fail(uploadId, error))

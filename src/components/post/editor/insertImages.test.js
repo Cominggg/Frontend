@@ -217,6 +217,42 @@ describe('insertImages', () => {
     expect(onError).toHaveBeenCalledWith('오류:디코딩')
   })
 
+  it('줄이는 중에 에디터가 사라지면 그 사진은 올리지 않고 남은 사진도 줄이지 않음', async () => {
+    createEditor([p('글')])
+    const first = deferred()
+    prepareMemberImage.mockImplementationOnce(() => first.promise)
+
+    const done = insertImages(editor, [file('a.webp'), file('b.webp'), file('c.webp')], { purpose: 'POST' })
+    await vi.waitFor(() => expect(prepareMemberImage).toHaveBeenCalledTimes(1))
+    editor.destroy()
+    first.resolve({ blob: file('a.webp'), width: 10, height: 10 })
+    await done
+
+    expect(prepareMemberImage).toHaveBeenCalledTimes(1)
+    expect(uploadImage).not.toHaveBeenCalled()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview')
+  })
+
+  it('전송 중에 에디터가 사라지면 다음 사진부터 줄이지 않음', async () => {
+    createEditor([p('글')])
+    const uploads = []
+    uploadImage.mockImplementation(() => {
+      const d = deferred()
+      uploads.push(d)
+      return d.promise
+    })
+
+    const done = insertImages(editor, [file('a.webp'), file('b.webp'), file('c.webp')], { purpose: 'POST' })
+    await vi.waitFor(() => expect(uploads).toHaveLength(2))
+    editor.destroy()
+    uploads[0].resolve('https://img.comingg.com/posts/a.webp')
+    uploads[1].resolve('https://img.comingg.com/posts/b.webp')
+    await done
+
+    expect(prepareMemberImage).toHaveBeenCalledTimes(2)
+    expect(uploadImage).toHaveBeenCalledTimes(2)
+  })
+
   describe('넣는 자리', () => {
     const ul = (...texts) => ({
       type: 'bulletList',
