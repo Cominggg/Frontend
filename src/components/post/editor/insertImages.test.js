@@ -216,4 +216,54 @@ describe('insertImages', () => {
     expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
     expect(onError).toHaveBeenCalledWith('오류:디코딩')
   })
+
+  describe('넣는 자리', () => {
+    const ul = (...texts) => ({
+      type: 'bulletList',
+      content: texts.map((t) => ({ type: 'listItem', content: [p(t)] })),
+    })
+    const bq = (text) => ({ type: 'blockquote', content: [p(text)] })
+
+    it('커서가 빈 문단에 있으면 그 문단 자리에 넣음', async () => {
+      createEditor([p('첫 줄'), p(), p('끝')])
+      editor.commands.setTextSelection(6)
+      expect(editor.state.selection.$from.parent.type.name).toBe('paragraph')
+      expect(editor.state.selection.$from.parent.content.size).toBe(0)
+
+      await insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+
+      expect(types()).toEqual(['paragraph', 'image', 'paragraph', 'paragraph'])
+      expect(editor.getJSON().content[3]).toEqual(p('끝'))
+    })
+
+    it('커서가 목록 안에 있으면 목록 전체 뒤에 넣음', async () => {
+      createEditor([ul('하나', '둘'), p('끝')])
+      editor.commands.setTextSelection(4)
+
+      await insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+
+      expect(types()).toEqual(['bulletList', 'image', 'paragraph', 'paragraph'])
+      expect(editor.getJSON().content[0].content).toHaveLength(2)
+    })
+
+    it('커서가 인용 안에 있으면 인용 전체 뒤에 넣음', async () => {
+      createEditor([bq('인용'), p('끝')])
+      editor.commands.setTextSelection(3)
+
+      await insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+
+      expect(types()).toEqual(['blockquote', 'image', 'paragraph', 'paragraph'])
+    })
+
+    it('목록 안 빈 항목이어도 목록 전체 뒤에 넣음', async () => {
+      createEditor([ul('하나', ''), p('끝')])
+      editor.commands.setTextSelection(9)
+      expect(editor.state.selection.$from.parent.type.name).toBe('paragraph')
+      expect(editor.state.selection.$from.parent.content.size).toBe(0)
+
+      await insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+
+      expect(types()).toEqual(['bulletList', 'image', 'paragraph', 'paragraph'])
+    })
+  })
 })

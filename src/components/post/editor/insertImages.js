@@ -25,9 +25,15 @@ function findPlaceholder(doc, uploadId) {
   return found
 }
 
-// 커서가 있는 최상위 블록 바로 뒤 (사진·언급 카드를 선택 중이면 그 뒤)
-function afterCurrentBlock(selection) {
-  return selection.$from.depth === 0 ? selection.to : selection.$from.after(1)
+// 넣을 자리 (post-content.md "사진 넣기") — 커서가 있는 최상위 블록(목록·인용이면 그 전체) 바로 뒤.
+// 커서가 최상위 빈 문단에 있으면 그 문단 자리. 사진·언급 카드를 선택 중이면 그 뒤
+function insertRange(selection) {
+  const { $from } = selection
+  if ($from.depth === 0) return { from: selection.to, to: selection.to }
+  const top = $from.node(1)
+  if (top.type.name === 'paragraph' && top.content.size === 0) return { from: $from.before(1), to: $from.after(1) }
+  const after = $from.after(1)
+  return { from: after, to: after }
 }
 
 function updatePlaceholder(editor, uploadId, attrs) {
@@ -75,7 +81,7 @@ async function uploadPrepared(editor, uploadId, purpose, { blob, width, height }
   replacePlaceholder(editor, uploadId, { src, width, height })
 }
 
-// "사진 넣기" (post-content.md) — 고른 순서대로 현재 블록 뒤에 넣고, 사진마다 빈 문단을 붙인다.
+// "사진 넣기" (post-content.md) — 고른 순서대로 넣고(자리는 insertRange), 사진마다 빈 문단을 붙인다.
 // 남은 장수를 넘는 사진은 넣지 않는다. 오류 문구는 onError로 알린다
 export async function insertImages(editor, files, { purpose, onError }) {
   const remaining = POST_IMAGE_MAX_COUNT - countImages(editor.state.doc)
@@ -96,7 +102,8 @@ export async function insertImages(editor, files, { purpose, onError }) {
       schema.nodes.imageUploading.create({ uploadId }),
       schema.nodes.paragraph.create(),
     ])
-    tr.insert(afterCurrentBlock(tr.selection), nodes)
+    const { from, to } = insertRange(tr.selection)
+    tr.replaceWith(from, to, nodes)
   })
 
   const errors = []
