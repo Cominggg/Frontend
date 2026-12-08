@@ -31,12 +31,18 @@ export function countImages(doc) {
 
 // 같은 에디터에서 복사해 붙여넣은 사진은 src가 겹쳐 BE가 거부하므로 뺀다(잘라내기는 원본이 없어 통과).
 // 10장을 넘는 사진과 올리는 중 자리표시도 뺀다. 나머지 내용과 서식은 그대로 둔다
-export function filterPastedImages(slice, doc) {
+export function filterPastedImages(slice, doc, selection = null) {
+  // 붙여넣기로 지워질 선택 범위 안의 사진은 본문에 남지 않으므로 중복·장수 계산에서 뺀다
+  const from = selection?.from ?? 0
+  const to = selection?.to ?? 0
   const srcs = new Set()
-  doc.forEach((node) => {
+  let count = 0
+  doc.forEach((node, offset) => {
+    if (!isImageNode(node)) return
+    if (offset >= from && offset + node.nodeSize <= to) return
     if (node.type.name === 'image') srcs.add(node.attrs.src)
+    count += 1
   })
-  let count = countImages(doc)
   const kept = []
   const keptIndexes = []
   slice.content.forEach((node, _offset, index) => {
@@ -97,7 +103,7 @@ export const PostImage = Node.create({
     return [
       new Plugin({
         props: {
-          transformPasted: (slice, view) => filterPastedImages(slice, view.state.doc),
+          transformPasted: (slice, view) => filterPastedImages(slice, view.state.doc, view.state.selection),
           // 밖에서 끌어다 놓은 파일·사진은 넣지 않는다
           handleDrop: (view, event, slice, moved) => {
             if (moved) return false

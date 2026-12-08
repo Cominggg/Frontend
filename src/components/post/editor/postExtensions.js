@@ -57,9 +57,10 @@ const PlainTextPaste = Extension.create({
     let pastingText = false
     let lastCopied = null
     // 붙여넣는 슬라이스는 이미 transformPasted(PostImage)에서 겹치는 사진이 빠진 뒤라, 복사본도 같이 걸러 비교한다
-    const isLastCopied = (slice, doc) =>
+    const isLastCopied = (slice, state) =>
       Boolean(lastCopied && slice)
-      && (slice.content.eq(lastCopied.content) || slice.content.eq(filterPastedImages(lastCopied, doc).content))
+      && (slice.content.eq(lastCopied.content)
+        || slice.content.eq(filterPastedImages(lastCopied, state.doc, state.selection).content))
     return [
       new Plugin({
         props: {
@@ -71,7 +72,7 @@ const PlainTextPaste = Extension.create({
             if (pastingText) return false
             const html = event.clipboardData?.getData('text/html')
             if (!html) return false
-            if (isLastCopied(slice, view.state.doc)) return false
+            if (isLastCopied(slice, view.state)) return false
             // text/plain 없이 HTML만 온 경우도 서식 없이 글자만 넣는다
             const text = event.clipboardData.getData('text/plain') || htmlToText(html)
             if (!text) return true
