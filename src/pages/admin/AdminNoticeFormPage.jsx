@@ -8,6 +8,7 @@ import { hasUploadingImage } from '@/components/post/editor/imageExtensions'
 import { isContentJsonTooLong } from '@/components/post/editor/postContentLength'
 import { POST_CONTENT_MAX_LENGTH } from '@/constants/post'
 import { ROUTES } from '@/constants/routes'
+import useRefreshMe from '@/hooks/useRefreshMe'
 import { getAdminNotice, createNotice, updateNotice } from '@/services/adminApi'
 import styles from './AdminFormPage.module.css'
 import noticeStyles from './AdminNoticeFormPage.module.css'
@@ -31,6 +32,7 @@ function AdminNoticeFormPage() {
   const [error, setError] = useState('')
   const [savedMsg, setSavedMsg] = useState('')
   const [contentLength, setContentLength] = useState(0)
+  useRefreshMe()
 
   const { data: notice, isLoading: loadingNotice, isError: noticeLoadFailed } = useQuery({
     queryKey: ['admin', 'notice', id],

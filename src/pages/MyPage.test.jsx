@@ -129,4 +129,14 @@ describe('MyPage 프로필 사진', () => {
     expect(await screen.findByRole('button', { name: '사진 등록' })).toBeInTheDocument()
     expect(useAuthStore.getState().user.profileImageUrl).toBeNull()
   })
+
+  it('진입할 때 받은 imageUploadEnabled를 authStore에 반영', async () => {
+    useAuthStore.setState({ user: { ...ME, imageUploadEnabled: false } })
+    getMe.mockResolvedValue(ME)
+    renderPage()
+
+    await screen.findByText('요네즈러버')
+
+    expect(useAuthStore.getState().user.imageUploadEnabled).toBe(true)
+  })
 })

@@ -450,6 +450,11 @@ function MyPage() {
     queryFn: getMe,
   })
 
+  // 진입할 때 받은 내 정보(imageUploadEnabled 포함)를 헤더 등이 쓰는 authStore에도 반영한다
+  useEffect(() => {
+    if (user) setAuthUser(user)
+  }, [user, setAuthUser])
+
   const { data: followingArtists = [] } = useQuery({
     queryKey: ['following-artists'],
     queryFn: getFollowingArtists,

@@ -11,6 +11,7 @@ import BackButton from '@/components/ui/BackButton'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import usePageMeta from '@/hooks/usePageMeta'
+import useRefreshMe from '@/hooks/useRefreshMe'
 import { createPost, getPost, updatePost } from '@/services/postApi'
 import useAuthStore from '@/stores/authStore'
 import { ROUTES } from '@/constants/routes'
@@ -55,6 +56,7 @@ function PostWritePage() {
   const editorRef = useRef(null)
   // 회원 사진 업로드가 열려 있을 때만 '/' 메뉴에 사진이 보인다 (image-policy.md "공개 순서")
   const imageUploadEnabled = useAuthStore((s) => s.user?.imageUploadEnabled === true)
+  useRefreshMe()
 
   const { data: existingPost, isLoading: isLoadingPost, isError: isPostError } = useQuery({
     queryKey: ['post', postId],
