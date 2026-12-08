@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import CommentSection from './CommentSection'
@@ -60,6 +60,27 @@ describe('CommentSection', () => {
       await submitComment(user, 'YOASOBI 내한 기대돼요')
 
       expect(screen.queryByText('작성자', { exact: true })).not.toBeInTheDocument()
+    })
+
+    it('프로필 사진이 있는 회원이 등록하면 새 댓글에 그 사진 표시', async () => {
+      const user = userEvent.setup()
+      const photo = 'https://img.comingg.com/profiles/2026/12/a.webp'
+      useAuthStore.setState({ user: { id: 1, nickname: '테스트유저', profileImageUrl: photo } })
+      const { container } = renderSection()
+
+      await submitComment(user, 'YOASOBI 내한 기대돼요')
+
+      expect(container.querySelector(`img[src="${photo}"]`)).toBeInTheDocument()
+    })
+
+    it('프로필 사진이 없는 회원이 등록하면 새 댓글에 닉네임 첫 글자 표시', async () => {
+      const user = userEvent.setup()
+      const { container } = renderSection()
+
+      await submitComment(user, 'YOASOBI 내한 기대돼요')
+
+      expect(container.querySelector('img')).toBeNull()
+      expect(within(container).getByText('테')).toBeInTheDocument()
     })
   })
 })

@@ -54,6 +54,7 @@ function CommentSection({ postId, commentCount, isPostAuthor = false }) {
       const comment = {
         id: res.id,
         authorNickname: user?.nickname ?? null,
+        authorProfileImageUrl: user?.profileImageUrl ?? null,
         isAuthor: true,
         // 방금 단 댓글은 현재 사용자가 게시글 작성자일 때만 "작성자" 라벨이 붙는다
         isPostAuthor,
