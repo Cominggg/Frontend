@@ -169,6 +169,14 @@ describe('imageUploadErrorMessage', () => {
     expect(imageUploadErrorMessage(error)).toMatch('하루에 올릴 수 있는')
   })
 
+  it.each([
+    ['UPLOAD_NOT_OPEN', '아직 사진 올리기가 열리지 않았어요. 공개된 뒤에 다시 시도해주세요.'],
+    ['UPLOAD_OBJECT_MISSING', '사진 전송이 끝나지 않았어요. 다시 시도해주세요.'],
+    ['PROFILE_IMAGE_INVALID', '이 사진은 프로필로 쓸 수 없어요. 사진을 다시 골라주세요.'],
+  ])('서버 코드가 %s이면 전용 문구', (code, message) => {
+    expect(imageUploadErrorMessage({ response: { data: { code } } })).toBe(message)
+  })
+
   it('모르는 오류면 기본 문구', () => {
     expect(imageUploadErrorMessage(new Error('network'))).toBe('사진을 올리지 못했어요. 잠시 후 다시 시도해주세요.')
   })
