@@ -136,4 +136,37 @@ describe('insertImages', () => {
 
     expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
   })
+
+  it('올리는 중 지운 자리표시를 업로드가 끝난 뒤 되돌리기로 되살려도 남지 않음', async () => {
+    createEditor([p('글')])
+    const upload = deferred()
+    uploadImage.mockReturnValue(upload.promise)
+    const done = insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+    await vi.waitFor(() => expect(uploadImage).toHaveBeenCalled())
+    // [p('글')=0..3, 자리표시=3..4, 빈 문단]
+    editor.chain().deleteRange({ from: 3, to: 4 }).run()
+    expect(types()).not.toContain('imageUploading')
+
+    upload.resolve('https://img.comingg.com/posts/a.webp')
+    await done
+    editor.commands.undo()
+
+    expect(types()).not.toContain('imageUploading')
+  })
+
+  it('업로드가 진행 중일 때 되살린 자리표시는 그대로 두고 끝나면 사진으로 바꿈', async () => {
+    createEditor([p('글')])
+    const upload = deferred()
+    uploadImage.mockReturnValue(upload.promise)
+    const done = insertImages(editor, [file('a.webp')], { purpose: 'POST' })
+    await vi.waitFor(() => expect(uploadImage).toHaveBeenCalled())
+    editor.chain().deleteRange({ from: 3, to: 4 }).run()
+    editor.commands.undo()
+    expect(types()).toContain('imageUploading')
+
+    upload.resolve('https://img.comingg.com/posts/a.webp')
+    await done
+
+    expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
+  })
 })

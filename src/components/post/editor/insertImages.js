@@ -5,7 +5,7 @@ import {
   prepareMemberImage,
   uploadImage,
 } from '@/utils/imageUpload'
-import { countImages } from './imageExtensions'
+import { countImages, finishUploadTracking, startUploadTracking } from './imageExtensions'
 
 // 자리표시를 넣고 바꾸는 트랜잭션은 되돌리기 기록에 남기지 않는다.
 // 되돌리기로 자리표시가 되살아나면 끝나지 않는 업로드가 남아 등록 버튼이 계속 막히기 때문이다
@@ -73,6 +73,7 @@ async function uploadOne(editor, file, uploadId, purpose) {
     removePlaceholder(editor, uploadId)
     return imageUploadErrorMessage(error)
   } finally {
+    finishUploadTracking(uploadId)
     if (previewSrc) URL.revokeObjectURL(previewSrc)
   }
 }
@@ -91,6 +92,7 @@ export async function insertImages(editor, files, { purpose, onError }) {
   }
 
   const uploadIds = picked.map(() => crypto.randomUUID())
+  uploadIds.forEach(startUploadTracking)
   const { schema } = editor
   dispatch(editor, (tr) => {
     const nodes = uploadIds.flatMap((uploadId) => [

@@ -111,6 +111,18 @@ export const PostImage = Node.create({
   },
 })
 
+// 진행 중인 업로드. 여기 없는 uploadId의 자리표시는 끝날 업로드가 없는 것이다
+// (업로드 중 사용자가 자리표시를 지웠다가, 업로드가 끝난 뒤 되돌리기로 되살린 경우)
+const activeUploads = new Set()
+
+export function startUploadTracking(uploadId) {
+  activeUploads.add(uploadId)
+}
+
+export function finishUploadTracking(uploadId) {
+  activeUploads.delete(uploadId)
+}
+
 // 작성 화면 전용 — 저장되는 본문에는 남지 않는다 (올리는 중엔 등록 버튼을 막는다)
 export const ImageUploading = Node.create({
   name: 'imageUploading',
@@ -138,6 +150,27 @@ export const ImageUploading = Node.create({
 
   addNodeView() {
     return ReactNodeViewRenderer(ImageUploadingView)
+  },
+
+  // 끝날 업로드가 없는 자리표시는 남기지 않는다. 남으면 등록 버튼이 계속 막힌다
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        appendTransaction: (transactions, _oldState, newState) => {
+          if (!transactions.some((tr) => tr.docChanged)) return null
+          const stale = []
+          newState.doc.forEach((node, offset) => {
+            if (node.type.name === 'imageUploading' && !activeUploads.has(node.attrs.uploadId)) {
+              stale.push({ from: offset, to: offset + node.nodeSize })
+            }
+          })
+          if (stale.length === 0) return null
+          const tr = newState.tr
+          stale.reverse().forEach(({ from, to }) => tr.delete(from, to))
+          return tr.setMeta('addToHistory', false)
+        },
+      }),
+    ]
   },
 })
 
