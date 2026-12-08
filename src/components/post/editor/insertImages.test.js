@@ -169,4 +169,51 @@ describe('insertImages', () => {
 
     expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
   })
+
+  it('사진은 한 장씩 순서대로 줄임', async () => {
+    createEditor([p('글')])
+    const first = deferred()
+    prepareMemberImage.mockImplementationOnce(() => first.promise)
+
+    const done = insertImages(editor, [file('a.webp'), file('b.webp')], { purpose: 'POST' })
+    await Promise.resolve()
+
+    expect(prepareMemberImage).toHaveBeenCalledTimes(1)
+    first.resolve({ blob: file('a.webp'), width: 10, height: 10 })
+    await done
+    expect(prepareMemberImage).toHaveBeenCalledTimes(2)
+  })
+
+  it('전송은 최대 2장만 함께 진행', async () => {
+    createEditor([p('글')])
+    const uploads = []
+    uploadImage.mockImplementation(() => {
+      const d = deferred()
+      uploads.push(d)
+      return d.promise
+    })
+
+    const done = insertImages(editor, [file('a.webp'), file('b.webp'), file('c.webp')], { purpose: 'POST' })
+    await vi.waitFor(() => expect(uploads).toHaveLength(2))
+    await new Promise((r) => setTimeout(r, 0))
+
+    expect(uploads).toHaveLength(2)
+    uploads[0].resolve('https://img.comingg.com/posts/a.webp')
+    await vi.waitFor(() => expect(uploads).toHaveLength(3))
+    uploads[1].resolve('https://img.comingg.com/posts/b.webp')
+    uploads[2].resolve('https://img.comingg.com/posts/c.webp')
+    await done
+    expect(types().filter((t) => t === 'image')).toHaveLength(3)
+  })
+
+  it('줄이기에 실패한 사진만 빠지고 나머지는 계속 올림', async () => {
+    createEditor([p('글')])
+    const onError = vi.fn()
+    prepareMemberImage.mockRejectedValueOnce(new Error('디코딩'))
+
+    await insertImages(editor, [file('a.webp'), file('b.webp')], { purpose: 'POST', onError })
+
+    expect(types()).toEqual(['paragraph', 'image', 'paragraph'])
+    expect(onError).toHaveBeenCalledWith('오류:디코딩')
+  })
 })

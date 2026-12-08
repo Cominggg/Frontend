@@ -58,24 +58,21 @@ function removePlaceholder(editor, uploadId) {
   })
 }
 
-async function uploadOne(editor, file, uploadId, purpose) {
-  let previewSrc = null
-  try {
-    // 회원 사진은 줄이고 다시 인코딩(메타데이터 제거), 공지 사진(관리자)은 원본 그대로
-    const prepare = purpose === 'NOTICE' ? prepareAdminImage : prepareMemberImage
-    const { blob, width, height } = await prepare(file)
-    previewSrc = URL.createObjectURL(blob)
-    updatePlaceholder(editor, uploadId, { width, height, previewSrc })
-    const src = await uploadImage(blob, purpose)
-    replacePlaceholder(editor, uploadId, { src, width, height })
-    return null
-  } catch (error) {
-    removePlaceholder(editor, uploadId)
-    return imageUploadErrorMessage(error)
-  } finally {
-    finishUploadTracking(uploadId)
-    if (previewSrc) URL.revokeObjectURL(previewSrc)
-  }
+// 줄이기(디코딩·canvas)는 메모리를 많이 써서 한 장씩 한다. 전송만 이만큼 함께 돌린다
+const UPLOAD_CONCURRENCY = 2
+
+// 회원 사진은 줄이고 다시 인코딩(메타데이터 제거), 공지 사진(관리자)은 원본 그대로
+async function prepareOne(editor, file, uploadId, purpose) {
+  const prepare = purpose === 'NOTICE' ? prepareAdminImage : prepareMemberImage
+  const prepared = await prepare(file)
+  const previewSrc = URL.createObjectURL(prepared.blob)
+  updatePlaceholder(editor, uploadId, { width: prepared.width, height: prepared.height, previewSrc })
+  return { ...prepared, previewSrc }
+}
+
+async function uploadPrepared(editor, uploadId, purpose, { blob, width, height }) {
+  const src = await uploadImage(blob, purpose)
+  replacePlaceholder(editor, uploadId, { src, width, height })
 }
 
 // "사진 넣기" (post-content.md) — 고른 순서대로 현재 블록 뒤에 넣고, 사진마다 빈 문단을 붙인다.
@@ -102,7 +99,34 @@ export async function insertImages(editor, files, { purpose, onError }) {
     tr.insert(afterCurrentBlock(tr.selection), nodes)
   })
 
-  const errors = await Promise.all(picked.map((file, i) => uploadOne(editor, file, uploadIds[i], purpose)))
-  const firstError = errors.find(Boolean)
-  if (firstError) onError?.(firstError)
+  const errors = []
+  const inFlight = new Set()
+  const fail = (uploadId, error) => {
+    removePlaceholder(editor, uploadId)
+    errors.push(imageUploadErrorMessage(error))
+  }
+
+  for (const [i, file] of picked.entries()) {
+    const uploadId = uploadIds[i]
+    let prepared
+    try {
+      prepared = await prepareOne(editor, file, uploadId, purpose)
+    } catch (error) {
+      fail(uploadId, error)
+      finishUploadTracking(uploadId)
+      continue
+    }
+    const task = uploadPrepared(editor, uploadId, purpose, prepared)
+      .catch((error) => fail(uploadId, error))
+      .finally(() => {
+        finishUploadTracking(uploadId)
+        URL.revokeObjectURL(prepared.previewSrc)
+        inFlight.delete(task)
+      })
+    inFlight.add(task)
+    if (inFlight.size >= UPLOAD_CONCURRENCY) await Promise.race(inFlight)
+  }
+  await Promise.all(inFlight)
+
+  if (errors.length > 0) onError?.(errors[0])
 }
