@@ -47,7 +47,7 @@ Coming은 Jpop 아티스트의 내한 공연·음악 발매 정보를 한곳에�
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/concert-detail-desktop.png" alt="공연 상세" width="100%" />
-      <sub><b>공연 상세</b> — 포스터 · 예매처 · setlist.fm 출처 표기</sub>
+      <sub><b>공연 상세</b> — 포스터 · 예매처</sub>
     </td>
   </tr>
   <tr>
