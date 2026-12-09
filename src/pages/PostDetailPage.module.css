@@ -97,6 +97,13 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.authorInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 .author {
   font-size: 0.875rem;
   font-weight: 600;

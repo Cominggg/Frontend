@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
+import Avatar from '@/components/ui/Avatar'
 import BackButton from '@/components/ui/BackButton'
 import EmptyState from '@/components/ui/EmptyState'
 import PostActionMenu from '@/components/post/PostActionMenu'
@@ -149,7 +150,10 @@ function PostDetailPage() {
           <h1 className={styles.title}>{post.title}</h1>
 
           <div className={styles.authorRow}>
-            <span className={styles.author}>{post.authorNickname ?? '탈퇴 회원'}</span>
+            <span className={styles.authorInfo}>
+              <Avatar src={post.authorProfileImageUrl} name={post.authorNickname} size={28} />
+              <span className={styles.author}>{post.authorNickname ?? '탈퇴 회원'}</span>
+            </span>
             <PostActionMenu
               isAuthor={post.isAuthor}
               onEdit={handleEdit}

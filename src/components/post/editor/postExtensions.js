@@ -6,6 +6,7 @@ import Heading from '@tiptap/extension-heading'
 import { ListItem, OrderedList } from '@tiptap/extension-list'
 
 import { EntityMentionCard } from './entityMentionExtensions'
+import { PostImage, filterPastedImages } from './imageExtensions'
 
 // 본문 스키마 (Specification spec/client/post-content.md) — 웹·앱·BE 공통 계약.
 // 에디터와 PostContentView가 같은 목록을 써서, 허용 밖 서식은 입력도 렌더링도 되지 않게 한다
@@ -55,6 +56,11 @@ const PlainTextPaste = Extension.create({
     // pasteText도 handlePaste를 다시 거치므로, 재진입한 호출은 기본 처리로 넘긴다
     let pastingText = false
     let lastCopied = null
+    // 붙여넣는 슬라이스는 이미 transformPasted(PostImage)에서 겹치는 사진이 빠진 뒤라, 복사본도 같이 걸러 비교한다
+    const isLastCopied = (slice, state) =>
+      Boolean(lastCopied && slice)
+      && (slice.content.eq(lastCopied.content)
+        || slice.content.eq(filterPastedImages(lastCopied, state.doc, state.selection).content))
     return [
       new Plugin({
         props: {
@@ -66,7 +72,7 @@ const PlainTextPaste = Extension.create({
             if (pastingText) return false
             const html = event.clipboardData?.getData('text/html')
             if (!html) return false
-            if (lastCopied && slice?.content.eq(lastCopied.content)) return false
+            if (isLastCopied(slice, view.state)) return false
             // text/plain 없이 HTML만 온 경우도 서식 없이 글자만 넣는다
             const text = event.clipboardData.getData('text/plain') || htmlToText(html)
             if (!text) return true
@@ -108,5 +114,6 @@ export const postContentExtensions = [
   ParagraphOnlyBlockquote,
   StartOnlyOrderedList,
   EntityMentionCard,
+  PostImage,
   PlainTextPaste,
 ]

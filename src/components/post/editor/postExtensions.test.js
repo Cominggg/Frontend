@@ -50,6 +50,7 @@ describe('postContentExtensions', () => {
           'listItem',
           'blockquote',
           'entityMentionCard',
+          'image',
         ].sort(),
       )
     })
@@ -207,6 +208,38 @@ describe('postContentExtensions', () => {
       expect(pasteParsed(editor, html, text)).toBeFalsy()
     })
 
+    it('이 에디터에서 사진이 포함된 범위를 복사해 붙여넣으면 겹치는 사진만 빼고 서식 유지', () => {
+      const src = 'https://img.comingg.com/posts/2026/12/a.webp'
+      createEditor({
+        type: 'doc',
+        content: [
+          ...FORMATTED_DOC.content,
+          { type: 'paragraph', content: [{ type: 'text', text: '굵게', marks: [{ type: 'bold' }] }] },
+          { type: 'image', attrs: { src, width: 10, height: 10 } },
+        ],
+      })
+      const { html, text } = copyAll(editor)
+      const slice = parseFromClipboard(editor.view, text, html, false, editor.state.selection.$from)
+
+      expect(slice.content.child(0).type.name).toBe('heading')
+      expect(slice.content.childCount).toBe(2)
+      expect(pasteParsed(editor, html, text)).toBeFalsy()
+    })
+
+    it('사진이 든 전체를 복사해 전체 선택 위에 붙여넣으면 사진과 서식을 그대로 유지', () => {
+      const src = 'https://img.comingg.com/posts/2026/12/a.webp'
+      createEditor({
+        type: 'doc',
+        content: [...FORMATTED_DOC.content, { type: 'image', attrs: { src, width: 10, height: 10 } }],
+      })
+      editor.commands.selectAll()
+      const { html, text } = copyAll(editor)
+      const slice = parseFromClipboard(editor.view, text, html, false, editor.state.selection.$from)
+
+      expect(slice.content.child(1).type.name).toBe('image')
+      expect(pasteParsed(editor, html, text)).toBeFalsy()
+    })
+
     it('다른 ProseMirror 에디터에서 복사한 내용이면 data-pm-slice가 있어도 일반 텍스트로 붙여넣음', () => {
       const other = new Editor({ extensions: postContentExtensions, content: FORMATTED_DOC })
       const { html, text } = copyAll(other)
@@ -280,6 +313,130 @@ describe('postContentExtensions', () => {
       })
 
       expect(attrs).toMatchObject({ subtitle: null, thumbnailUrl: null, releaseGroupId: null })
+    })
+  })
+
+  describe('사진', () => {
+    const image = (src, width = 800, height = 600) => ({ type: 'image', attrs: { src, width, height } })
+    const SRC_A = 'https://img.comingg.com/posts/2026/12/a.webp'
+    const SRC_B = 'https://img.comingg.com/posts/2026/12/b.webp'
+
+    function sliceOf(json) {
+      const target = new Editor({ extensions: postContentExtensions, content: json })
+      const slice = target.state.doc.slice(0, target.state.doc.content.size)
+      target.destroy()
+      return slice
+    }
+
+    function transformPasted(slice) {
+      return editor.view.someProp('transformPasted', (f) => f(slice, editor.view))
+    }
+
+    function imageSrcs(slice) {
+      const srcs = []
+      slice.content.forEach((node) => {
+        if (node.type.name === 'image') srcs.push(node.attrs.src)
+      })
+      return srcs
+    }
+
+    it('image attrs는 src·width·height만 저장', () => {
+      createEditor({ type: 'doc', content: [{ type: 'image', attrs: { src: SRC_A, width: 800, height: 600, alt: 'x' } }] })
+
+      expect(editor.getJSON().content[0]).toEqual(image(SRC_A))
+    })
+
+    it('HTML 왕복하면 src·width·height 유지', () => {
+      createEditor({ type: 'doc', content: [image(SRC_A, 1200, 900)] })
+      const div = document.createElement('div')
+      div.innerHTML = editor.getHTML()
+
+      const doc = DOMParser.fromSchema(editor.schema).parse(div).toJSON()
+
+      expect(doc.content[0]).toEqual(image(SRC_A, 1200, 900))
+    })
+
+    it('외부 HTML의 <img>는 사진 노드가 되지 않음', () => {
+      createEditor()
+      const div = document.createElement('div')
+      div.innerHTML = `<p>글</p><img src="${SRC_A}" width="10" height="10">`
+
+      const doc = DOMParser.fromSchema(editor.schema).parse(div).toJSON()
+
+      expect(doc.content.some((node) => node.type === 'image')).toBe(false)
+    })
+
+    it('이미 본문에 있는 사진을 붙여넣으면 그 사진은 빠짐', () => {
+      createEditor({ type: 'doc', content: [image(SRC_A), { type: 'paragraph' }] })
+      editor.commands.setTextSelection(2)
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A), image(SRC_B)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_B])
+    })
+
+    it('사진이 든 선택 범위 위에 같은 사진을 붙여넣으면 바뀔 범위의 사진은 겹침으로 세지 않음', () => {
+      createEditor({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '글' }] }, image(SRC_A), image(SRC_B)] })
+      editor.commands.selectAll()
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A), image(SRC_B)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_A, SRC_B])
+    })
+
+    it('선택 범위 밖에 남는 사진과 겹치면 그 사진은 빠짐', () => {
+      createEditor({ type: 'doc', content: [image(SRC_A), { type: 'paragraph', content: [{ type: 'text', text: '글' }] }, image(SRC_B)] })
+      // 첫 사진(0~1)만 선택
+      editor.commands.setNodeSelection(0)
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A), image(SRC_B)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_A])
+    })
+
+    it('선택 범위 위에 붙여넣을 때 10장 제한도 남는 사진만으로 셈', () => {
+      const ten = Array.from({ length: 10 }, (_, i) => image(`https://img.comingg.com/posts/${i}.webp`))
+      createEditor({ type: 'doc', content: ten })
+      editor.commands.selectAll()
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_A])
+    })
+
+    it('붙여넣어 10장을 넘는 사진은 빠짐', () => {
+      const nine = Array.from({ length: 9 }, (_, i) => image(`https://img.comingg.com/posts/${i}.webp`))
+      createEditor({ type: 'doc', content: [...nine, { type: 'paragraph' }] })
+      editor.commands.setTextSelection(10)
+
+      const result = transformPasted(sliceOf({ type: 'doc', content: [image(SRC_A), image(SRC_B)] }))
+
+      expect(imageSrcs(result)).toEqual([SRC_A])
+    })
+
+    it('본문에 없는 사진이면 붙여넣기 내용 그대로', () => {
+      createEditor()
+      const slice = sliceOf({ type: 'doc', content: [image(SRC_A)] })
+
+      expect(transformPasted(slice)).toBe(slice)
+    })
+
+    it('밖에서 파일을 끌어다 놓으면 넣지 않음', () => {
+      createEditor()
+      const event = { dataTransfer: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } }
+
+      const handled = editor.view.someProp('handleDrop', (f) => f(editor.view, event, sliceOf({ type: 'doc', content: [] }), false))
+
+      expect(handled).toBe(true)
+    })
+
+    it('밖에서 사진이 든 내용을 끌어다 놓으면 넣지 않음', () => {
+      createEditor()
+      const event = { dataTransfer: { files: [] } }
+
+      const handled = editor.view.someProp('handleDrop', (f) => f(editor.view, event, sliceOf({ type: 'doc', content: [image(SRC_A)] }), false))
+
+      expect(handled).toBe(true)
     })
   })
 })

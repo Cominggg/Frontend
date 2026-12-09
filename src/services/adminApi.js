@@ -75,6 +75,10 @@ export async function withdrawUser(id) {
   await api.delete(`/admin/users/${id}`)
 }
 
+export async function deleteUserProfileImage(id) {
+  await api.delete(`/admin/users/${id}/profile-image`)
+}
+
 export async function getAdminNotices(params) {
   const { data } = await api.get('/admin/notices', { params })
   return data

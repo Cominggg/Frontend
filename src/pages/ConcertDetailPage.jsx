@@ -22,29 +22,13 @@ import { buildConcertMeta } from '@/utils/pageMeta'
 import { toKopisHttpsUrl } from '@/utils/kopis'
 import styles from './ConcertDetailPage.module.css'
 
-function PosterImage({ url, alt }) {
-  const [failed, setFailed] = useState(false)
-  if (failed) return <div className={styles.posterImgFailed} role="img" aria-label={alt} />
-  return (
-    <img
-      src={toKopisHttpsUrl(url)}
-      alt={alt}
-      className={styles.posterImg}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
-  )
-}
-
 function ConcertDetailPage() {
   const { id } = useParams()
   const concertId = Number(id)
   const queryClient = useQueryClient()
 
   const [posterFailed, setPosterFailed] = useState(false)
-  const [posterLoaded, setPosterLoaded] = useState(false)
-  const [activeTab, setActiveTab] = useState('info')
+  const [activeTab, setActiveTab] = useState('relatedPosts')
   const [prevId, setPrevId] = useState(id)
   const [inquiryType, setInquiryType] = useState(null)
 
@@ -53,8 +37,7 @@ function ConcertDetailPage() {
 
   if (id !== prevId) {
     setPrevId(id)
-    setActiveTab('info')
-    setPosterLoaded(false)
+    setActiveTab('relatedPosts')
   }
 
   const { data: concert, isLoading, isError, error } = useQuery({
@@ -159,7 +142,7 @@ function ConcertDetailPage() {
     )
   }
 
-  const { posterUrl, imageUrls, artists = [],
+  const { posterUrl, artists = [],
           title, startDate, endDate, venue, status,
           price, isInCalendar, ticketLinks, ticketOpenAt,
           averageRating, ratingCount } = concert
@@ -168,8 +151,7 @@ function ConcertDetailPage() {
   const setlist = setlistData?.tracks ?? []
   const setlistSourceUrl = setlistData?.sourceUrl
   const showPosterPlaceholder = !posterUrl || posterFailed
-  // 소개 이미지는 수 MB라 대표 포스터(LCP)와 동시에 받으면 포스터가 늦게 뜬다. 포스터가 끝난 뒤에 그린다.
-  const showIntroImages = showPosterPlaceholder || posterLoaded
+  const hasSetlistTab = status === 'ENDED'
 
   const dateRange = endDate && endDate !== startDate
     ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
@@ -205,7 +187,6 @@ function ConcertDetailPage() {
                   className={styles.thumbnail}
                   fetchPriority="high"
                   decoding="async"
-                  onLoad={() => setPosterLoaded(true)}
                   onError={() => setPosterFailed(true)}
                 />
               )}
@@ -374,30 +355,26 @@ function ConcertDetailPage() {
 
         {/* 하단 탭 */}
         <div className={styles.tabSection}>
-          <div className={styles.tabBar}>
-            <button
-              className={`${styles.tabBtn} ${activeTab === 'info' ? styles.tabBtnActive : ''}`}
-              onClick={() => setActiveTab('info')}
-            >
-              공연 정보
-            </button>
-            {status === 'ENDED' && (
+          {/* 공연 상세 이미지(공연 정보 탭)는 없앴다 (Specification#5). 관련 게시글이 기본 탭이고,
+              셋리스트가 없어 탭이 하나뿐이면 탭 바 대신 섹션 제목을 보여 준다 */}
+          {hasSetlistTab && (
+            <div className={styles.tabBar}>
+              <button
+                className={`${styles.tabBtn} ${activeTab === 'relatedPosts' ? styles.tabBtnActive : ''}`}
+                onClick={() => setActiveTab('relatedPosts')}
+              >
+                관련 게시글
+              </button>
               <button
                 className={`${styles.tabBtn} ${activeTab === 'setlist' ? styles.tabBtnActive : ''}`}
                 onClick={() => setActiveTab('setlist')}
               >
                 셋리스트
               </button>
-            )}
-            <button
-              className={`${styles.tabBtn} ${activeTab === 'relatedPosts' ? styles.tabBtnActive : ''}`}
-              onClick={() => setActiveTab('relatedPosts')}
-            >
-              관련 게시글
-            </button>
-          </div>
+            </div>
+          )}
 
-          {activeTab === 'setlist' && status === 'ENDED' && (
+          {activeTab === 'setlist' && hasSetlistTab && (
             <div className={styles.tabPanel}>
               {setlistPending ? (
                 <p className={styles.setlistEmpty} role="status">셋리스트를 불러오는 중이에요...</p>
@@ -437,23 +414,9 @@ function ConcertDetailPage() {
             </div>
           )}
 
-          {activeTab === 'info' && showIntroImages && (
-            <div className={styles.tabPanel}>
-              {imageUrls && imageUrls.length > 0 ? (
-                <div className={styles.posterList}>
-                  {imageUrls.map((url, i) => (
-                    <PosterImage key={i} url={url} alt={`${title} 공연 정보 ${i + 1}`} />
-                  ))}
-                </div>
-              ) : (
-                <p className={styles.posterEmpty}>공연 정보가 존재하지 않습니다</p>
-              )}
-            </div>
-          )}
-
           {activeTab === 'relatedPosts' && (
             <div className={styles.tabPanel}>
-              <RelatedPostsSection entityType="CONCERT" entityId={id} limit={10} showHeading={false} />
+              <RelatedPostsSection entityType="CONCERT" entityId={id} limit={10} showHeading={!hasSetlistTab} />
             </div>
           )}
         </div>

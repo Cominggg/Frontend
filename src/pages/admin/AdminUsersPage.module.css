@@ -111,6 +111,12 @@
 
 .row + .row { border-top: 1px solid var(--color-border); }
 
+.photoLink {
+  display: inline-flex;
+  align-self: center;
+  border-radius: 50%;
+}
+
 .rowInfo {
   flex: 1;
   min-width: 0;
@@ -226,6 +232,10 @@
   .row {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .photoLink {
+    align-self: flex-start;
   }
 
   .rowActions {

@@ -194,6 +194,23 @@ describe('AdminNoticeFormPage', () => {
       expect(editor.props.tagLimit).toBe(false)
     })
 
+    it('에디터에 공지 사진 purpose NOTICE를 전달', () => {
+      renderPage({ route: ROUTES.ADMIN_NOTICE_NEW })
+
+      expect(editor.props.imagePurpose).toBe('NOTICE')
+    })
+
+    it('사진을 올리는 중이면 저장 버튼 비활성화', async () => {
+      const user = userEvent.setup()
+      renderPage({ route: ROUTES.ADMIN_NOTICE_NEW })
+
+      await fillNewNotice(user, {
+        content: { type: 'doc', content: [...NEW_DOC.content, { type: 'imageUploading', attrs: { uploadId: 'u1' } }] },
+      })
+
+      expect(screen.getByRole('button', { name: '사진 올리는 중...' })).toBeDisabled()
+    })
+
     it('제목만 있고 본문이 비면 저장 버튼 비활성화', async () => {
       const user = userEvent.setup()
       renderPage({ route: ROUTES.ADMIN_NOTICE_NEW })
@@ -236,6 +253,7 @@ describe('AdminNoticeFormPage', () => {
     it.each([
       ['CONTENT_INVALID_FORMAT', '지원하지 않는 서식이 있어요. 붙여넣은 내용을 확인해주세요.'],
       ['CONTENT_TOO_LONG', '본문이 너무 길어요. 글자 수를 줄여주세요.'],
+      ['CONTENT_IMAGE_INVALID', '올릴 수 없는 사진이 있어요. 사진을 지우고 다시 넣어주세요.'],
       ['INTERNAL_SERVER_ERROR', '저장에 실패했습니다. 다시 시도해주세요.'],
     ])('서버가 %s 코드로 실패하면 안내 문구 표시', async (code, message) => {
       const user = userEvent.setup()

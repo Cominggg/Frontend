@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { formatRelativeDate } from '@/utils/date'
 import { createReport } from '@/services/reportApi'
 import ReportModal from '@/components/post/ReportModal'
+import Avatar from '@/components/ui/Avatar'
 import CommentComposer from './CommentComposer'
 import styles from './CommentItem.module.css'
 
@@ -75,6 +76,7 @@ function CommentItem({ comment, isLoggedIn, onRequireLogin, onReply, onToggleLik
     <div className={styles.comment}>
       <div className={styles.body}>
         <div className={styles.top}>
+          <Avatar src={comment.authorProfileImageUrl} name={comment.authorNickname} size={24} />
           <span className={styles.name}>{comment.authorNickname ?? '탈퇴 회원'}</span>
           {!isDeleted && <AuthorLabels comment={comment} />}
           <span className={styles.time}>{formatRelativeDate(comment.createdAt)}</span>
@@ -127,6 +129,7 @@ function CommentItem({ comment, isLoggedIn, onRequireLogin, onReply, onToggleLik
                 <div key={reply.id} className={styles.reply}>
                   <div className={styles.body}>
                     <div className={styles.top}>
+                      <Avatar src={reply.authorProfileImageUrl} name={reply.authorNickname} size={20} />
                       <span className={styles.replyName}>{reply.authorNickname ?? '탈퇴 회원'}</span>
                       {!replyDeleted && <AuthorLabels comment={reply} />}
                       <span className={styles.time}>{formatRelativeDate(reply.createdAt)}</span>

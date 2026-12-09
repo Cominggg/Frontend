@@ -12,9 +12,13 @@ export const FORMAT_OPTIONS = [
   { format: 'blockquote', label: '인용', icon: '"', shortcut: '>' },
 ]
 
-export function filterFormatOptions(query) {
-  if (!query) return FORMAT_OPTIONS
-  return FORMAT_OPTIONS.filter((o) => o.label.includes(query))
+// 사진 넣기 — 회원 사진 업로드가 열려 있을 때만(imageUploadEnabled) 메뉴에 보인다
+export const IMAGE_OPTION = { format: 'image', label: '사진', icon: '▣' }
+
+export function filterFormatOptions(query, { image = false } = {}) {
+  const options = image ? [...FORMAT_OPTIONS, IMAGE_OPTION] : FORMAT_OPTIONS
+  if (!query) return options
+  return options.filter((o) => o.label.includes(query))
 }
 
 // 후보 정렬의 동순위 순서이자 '더 찾기' 탭 순서

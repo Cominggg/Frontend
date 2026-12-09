@@ -17,9 +17,11 @@ vi.mock('@/services/calendarApi', () => ({
   removeFromCalendar: vi.fn(),
 }))
 
-// 소개 이미지 로드 순서와 무관한 하위 컴포넌트는 자체 API 호출을 하므로 제외
+// 자체 API 호출을 하는 하위 컴포넌트는 제외
 vi.mock('@/components/rating/RatingSection', () => ({ default: () => null }))
-vi.mock('@/components/post/RelatedPostsSection', () => ({ default: () => null }))
+vi.mock('@/components/post/RelatedPostsSection', () => ({
+  default: ({ showHeading }) => <p>{`관련 게시글 섹션(제목 ${showHeading ? '있음' : '없음'})`}</p>,
+}))
 vi.mock('@/components/ui/InquiryModal', () => ({ default: () => null }))
 
 const CONCERT_1 = {
@@ -85,47 +87,35 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe('ConcertDetailPage 소개 이미지 지연 렌더링', () => {
-  it('포스터 load 전이면 소개 이미지 미렌더링', async () => {
+describe('ConcertDetailPage 공연 상세 이미지 제거', () => {
+  it('imageUrls가 와도 상세 이미지와 공연 정보 탭을 그리지 않음', async () => {
     mockConcert()
     renderPage()
 
-    await screen.findByRole('img', { name: 'YOASOBI' })
+    fireEvent.load(await screen.findByRole('img', { name: 'YOASOBI' }))
 
     expect(screen.queryByRole('img', { name: `${CONCERT_1.title} 공연 정보 1` })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '공연 정보' })).not.toBeInTheDocument()
   })
 
-  it('포스터 load 전이면 소개 이미지가 없어도 빈 문구 미렌더링', async () => {
-    mockConcert({ imageUrls: [] })
+  it('셋리스트 탭이 없는 공연이면 탭 바 없이 제목 있는 관련 게시글만 표시', async () => {
+    mockConcert({ status: 'UPCOMING' })
     renderPage()
 
-    await screen.findByRole('img', { name: 'YOASOBI' })
-
-    expect(screen.queryByText('공연 정보가 존재하지 않습니다')).not.toBeInTheDocument()
+    expect(await screen.findByText('관련 게시글 섹션(제목 있음)')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '관련 게시글' })).not.toBeInTheDocument()
   })
 
-  it('포스터가 load되면 소개 이미지 렌더링', async () => {
-    mockConcert()
+  it('공연완료면 관련 게시글·셋리스트 탭 바를 표시하고 관련 게시글이 기본', async () => {
+    mockConcert({ status: 'ENDED' })
     renderPage()
-    const poster = await screen.findByRole('img', { name: 'YOASOBI' })
 
-    fireEvent.load(poster)
-
-    expect(screen.getByRole('img', { name: `${CONCERT_1.title} 공연 정보 1` })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: `${CONCERT_1.title} 공연 정보 2` })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '관련 게시글' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '셋리스트' })).toBeInTheDocument()
+    expect(screen.getByText('관련 게시글 섹션(제목 없음)')).toBeInTheDocument()
   })
 
-  it('포스터가 load되고 소개 이미지가 없으면 빈 문구 렌더링', async () => {
-    mockConcert({ imageUrls: [] })
-    renderPage()
-    const poster = await screen.findByRole('img', { name: 'YOASOBI' })
-
-    fireEvent.load(poster)
-
-    expect(screen.getByText('공연 정보가 존재하지 않습니다')).toBeInTheDocument()
-  })
-
-  it('포스터 로드에 실패하면 플레이스홀더로 바뀌고 소개 이미지 즉시 렌더링', async () => {
+  it('포스터 로드에 실패하면 포스터 자리 박스로 바뀜', async () => {
     mockConcert()
     renderPage()
     const poster = await screen.findByRole('img', { name: 'YOASOBI' })
@@ -133,48 +123,6 @@ describe('ConcertDetailPage 소개 이미지 지연 렌더링', () => {
     fireEvent.error(poster)
 
     expect(screen.queryByRole('img', { name: 'YOASOBI' })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: `${CONCERT_1.title} 공연 정보 1` })).toBeInTheDocument()
-  })
-
-  it('posterUrl이 없으면 처음부터 소개 이미지 렌더링', async () => {
-    mockConcert({ posterUrl: null })
-    renderPage()
-
-    expect(await screen.findByRole('img', { name: `${CONCERT_1.title} 공연 정보 1` })).toBeInTheDocument()
-  })
-
-  it('소개 이미지에는 loading="lazy" 적용', async () => {
-    mockConcert({ posterUrl: null })
-    renderPage()
-
-    const introImage = await screen.findByRole('img', { name: `${CONCERT_1.title} 공연 정보 1` })
-
-    expect(introImage).toHaveAttribute('loading', 'lazy')
-  })
-
-  it('다른 공연으로 이동하면 새 포스터 load 전까지 새 소개 이미지 미렌더링', async () => {
-    const user = userEvent.setup()
-    mockConcert()
-    renderPage()
-    fireEvent.load(await screen.findByRole('img', { name: 'YOASOBI' }))
-
-    await user.click(screen.getByRole('button', { name: '다른 공연으로 이동' }))
-    await screen.findByRole('img', { name: 'Ado' })
-
-    expect(screen.queryByRole('img', { name: `${CONCERT_2.title} 공연 정보 1` })).not.toBeInTheDocument()
-  })
-
-  it('다른 공연으로 이동한 뒤 새 포스터가 load되면 새 소개 이미지 렌더링', async () => {
-    const user = userEvent.setup()
-    mockConcert()
-    renderPage()
-    fireEvent.load(await screen.findByRole('img', { name: 'YOASOBI' }))
-    await user.click(screen.getByRole('button', { name: '다른 공연으로 이동' }))
-    const newPoster = await screen.findByRole('img', { name: 'Ado' })
-
-    fireEvent.load(newPoster)
-
-    expect(screen.getByRole('img', { name: `${CONCERT_2.title} 공연 정보 1` })).toBeInTheDocument()
   })
 })
 
@@ -186,17 +134,6 @@ describe('ConcertDetailPage KOPIS 이미지 주소', () => {
     const poster = await screen.findByRole('img', { name: 'YOASOBI' })
 
     expect(poster).toHaveAttribute('src', 'https://kopis.or.kr/upload/pfmPoster/PF_PF123456.jpg')
-  })
-
-  it('imageUrls가 http KOPIS 주소면 https://kopis.or.kr 주소로 소개 이미지 요청', async () => {
-    mockConcert({ imageUrls: ['http://www.kopis.or.kr/upload/pfmIntroImage/PF_PF123456_0.jpg'] })
-    renderPage()
-    const poster = await screen.findByRole('img', { name: 'YOASOBI' })
-
-    fireEvent.load(poster)
-
-    expect(screen.getByRole('img', { name: `${CONCERT_1.title} 공연 정보 1` }))
-      .toHaveAttribute('src', 'https://kopis.or.kr/upload/pfmIntroImage/PF_PF123456_0.jpg')
   })
 })
 
