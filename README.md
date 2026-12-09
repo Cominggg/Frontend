@@ -24,7 +24,7 @@
 
 ---
 
-## 서비스 소개
+## 소개
 
 **Coming**은 Jpop 아티스트의 국내 내한 공연 정보를 한눈에 확인할 수 있는 웹 플랫폼입니다.
 
@@ -111,9 +111,7 @@
 </table>
 </details>
 
----
-
-## 주요 기능
+### 주요 기능
 
 - 🎤 **아티스트** — MusicBrainz 연동 아티스트 프로필, 소셜 링크, 관련 공연 및 음반 정보
 - 🎵 **공연** — KOPIS 기반 내한 공연 목록, 상세 정보·출연 아티스트·예매처, setlist.fm 셋리스트
@@ -125,9 +123,7 @@
 - 🌙 **다크 모드** — 시스템 설정 연동 + 수동 전환
 - 🔐 **소셜 로그인** — Google · Kakao OAuth 2.0
 
----
-
-## 페이지 구성
+### 페이지 구성
 
 | 페이지 | 경로 | 설명 |
 |--------|------|------|
@@ -166,62 +162,11 @@
 | 날짜 | date-fns, react-datepicker |
 | 테스트 | Vitest, React Testing Library |
 | 분석 | Vercel Analytics, Speed Insights |
+| 배포 | Vercel (`vercel.json`) |
 
 ---
 
-## 시작하기
-
-### 요구 사항
-
-- Node.js 22.12+ (Vitest 요구 사항)
-- npm 10+
-
-### 설치
-
-```bash
-git clone https://github.com/Cominggg/Frontend.git
-cd Frontend
-npm install
-```
-
-### 환경 변수
-
-프로젝트 루트에 `.env` 파일을 생성합니다.
-
-```env
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-> 개발 서버는 `/api/**` 경로를 자동으로 백엔드로 프록시합니다 (CORS 설정 불필요).
-
-### 개발 서버 실행
-
-```bash
-npm run dev
-```
-
-`http://localhost:5173` 에서 확인할 수 있습니다. 포트와 백엔드 주소를 바꿔 띄우려면 다음과 같이 실행합니다 (Orca 워커 QA는 웹 15173, BE 18080).
-
-```bash
-VITE_API_BASE_URL=http://localhost:18080 npm run dev -- --port 15173 --strictPort
-```
-
----
-
-## 명령어
-
-```bash
-npm run dev       # 개발 서버 시작
-npm run build     # 프로덕션 빌드 (prebuild에서 sitemap.xml 생성)
-npm run preview   # 빌드 결과 미리보기
-npm run lint      # ESLint 실행
-npm run test      # Vitest 1회 실행
-npm run test:watch  # Vitest watch 모드
-```
-
----
-
-## 프로젝트 구조
+## 구조
 
 ```text
 src/
@@ -248,15 +193,89 @@ src/
 
 테스트 파일은 대상 파일 옆에 `*.test.js(x)`로 둡니다.
 
----
-
-## 인증 구조
+### 인증 구조
 
 - **소셜 로그인**: Google, Kakao OAuth 2.0
 - **Access Token**: Authorization 헤더로 전송
 - **Refresh Token**: HttpOnly Cookie로 자동 전송
 - **자동 갱신**: 401 응답 시 Axios 인터셉터에서 자동으로 토큰 갱신
 - **비로그인 보호**: 보호 기능 접근 시 페이지 이동 없이 로그인 모달 표시
+
+---
+
+## 시작하기
+
+### 요구 사항
+
+- Node.js 22.12+ (Vitest 5 요구 사항: `^22.12.0 || ^24.0.0 || >=26.0.0`)
+- npm 10+
+
+### 설치
+
+```bash
+git clone https://github.com/Cominggg/Frontend.git
+cd Frontend
+npm install
+```
+
+### 환경 변수
+
+[`.env.example`](.env.example)을 복사해 프로젝트 루트에 `.env`를 만들고 값을 채웁니다. `.env`는 커밋하지 않습니다.
+
+```bash
+cp .env.example .env
+```
+
+| 이름 | 용도 |
+|------|------|
+| `VITE_API_BASE_URL` | 개발 서버 프록시가 향하는 백엔드 주소 (미설정 시 `http://localhost:8080`) |
+| `VITE_GA_MEASUREMENT_ID` | Google Analytics 4 측정 ID (미설정 시 GA 비활성화) |
+
+> 개발 서버는 `/api/**`와 `/oauth2/**` 경로를 `VITE_API_BASE_URL`로 프록시합니다 (CORS 설정 불필요). 셸 환경 변수는 `.env`보다 우선합니다.
+
+### 실행
+
+```bash
+npm run dev
+```
+
+`http://localhost:5173` 에서 확인할 수 있습니다. 포트와 백엔드 주소를 바꿔 띄우려면 다음과 같이 실행합니다 (Orca 워커 QA는 웹 15173, BE 18080).
+
+```bash
+VITE_API_BASE_URL=http://localhost:18080 npm run dev -- --port 15173 --strictPort
+```
+
+### 명령어
+
+```bash
+npm run dev         # 개발 서버 시작
+npm run build       # 프로덕션 빌드 (prebuild에서 sitemap.xml 생성, postbuild에서 메타 프리렌더)
+npm run preview     # 빌드 결과 미리보기
+npm run lint        # ESLint 실행
+npm run test        # Vitest 1회 실행
+npm run test:watch  # Vitest watch 모드
+```
+
+---
+
+## 테스트
+
+Vitest + React Testing Library(jsdom 환경, setup은 `src/test/setup.js`)를 사용합니다. 테스트 파일은 대상 파일 옆에 `*.test.js(x)`로 둡니다.
+
+```bash
+npm run test     # 전체 1회 실행
+npm run lint     # ESLint
+```
+
+스타일·반응형 전용 변경은 테스트 대상이 아니며 브라우저에서 직접 확인합니다. 작성 규칙은 [`write-tests`](.claude/agents/write-tests.md) 에이전트 문서를 따릅니다.
+
+---
+
+## CI/CD · 배포
+
+- **CI** ([`ci.yml`](.github/workflows/ci.yml)): `main` 대상 PR에서 `npm ci --ignore-scripts` → `npm run lint` → `npm run test` → `npm run build` 실행
+- **보안 감사** ([`audit.yml`](.github/workflows/audit.yml)): `package.json`·`package-lock.json` 변경 시, 그리고 매주 월요일 02:00(UTC)에 `npm audit --audit-level=high` 실행
+- **배포**: [`vercel.json`](vercel.json)이 보안 헤더, `/assets/*` 장기 캐시, `/api/*`·`/oauth2/*`의 `https://api.comingg.com` 리라이트, SPA 폴백을 정의합니다. Vercel Analytics·Speed Insights를 사용합니다. 이 레포에는 배포 워크플로우가 없습니다.
 
 ---
 
@@ -319,6 +338,14 @@ Claude Code 에이전트·스킬·훅으로 이슈부터 PR까지 진행합니�
 | PreToolUse | Write·Edit·MultiEdit | 파일명이 `.env`·`.env.*`이거나 `credentials`·`.secret`을 포함하면 수정 차단 (`.env.example`은 커밋 대상 템플릿이라 허용) |
 | PostToolUse | `.css` 수정 | `@media` 줄의 `max-width`가 `767`·`900`·`1279px`, `min-width`가 `768`·`901`·`1280px` 외 값이면 줄 번호와 함께 되돌려 수정 요구 (width 조건만 검사, 여러 줄에 걸친 쿼리는 첫 줄만 검사) ([`check-breakpoint.py`](.claude/hooks/check-breakpoint.py)) |
 | Stop | 레포 루트 | Playwright로 화면 확인 중 남은 임시 스크린샷(`*.png`·`*.jpg`) 정리 |
+
+### 레포 간 작업 (Orca 오케스트레이션)
+
+- 여러 레포에 걸친 계약 변경은 Specification 레포의 조율 세션이 G0(기획)·G1(계약)·G2(결과)·G3(배포) 승인 게이트로 진행합니다.
+- 레포별 구현·리뷰·QA·PR은 워크트리마다 분리된 워커가 맡고, 각 워커는 할당된 워크트리에서만 작업합니다.
+- 이 레포의 [`orca.yaml`](orca.yaml)(워크트리 setup)과 [`.claude/settings.json`](.claude/settings.json)(push 허용·거부 규칙, 훅)이 워커 환경을 정합니다.
+- 계약과 결과는 게이트마다 사용자 승인을 받은 뒤 다음 단계로 넘어가며, 배포는 G3 승인 후 순서대로 진행합니다.
+- 워커 규칙(QA 포트, `.env` 처리, push 제한)은 [`CLAUDE.md`](CLAUDE.md)의 "Orca 워커로 일할 때"에 있습니다.
 
 ---
 
