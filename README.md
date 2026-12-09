@@ -273,8 +273,10 @@ npm run lint     # ESLint
 
 ## CI/CD · 배포
 
+CI는 PR을 열 때와 PR 브랜치에 커밋을 push할 때만 실행하며, PR 병합 뒤 `main` push에서는 다시 돌리지 않습니다. Node는 22.12를 씁니다.
+
 - **CI** ([`ci.yml`](.github/workflows/ci.yml)): `main` 대상 PR에서 `npm ci --ignore-scripts` → `npm run lint` → `npm run test` → `npm run build` 실행
-- **보안 감사** ([`audit.yml`](.github/workflows/audit.yml)): `package.json`·`package-lock.json` 변경 시, 그리고 매주 월요일 02:00(UTC)에 `npm audit --audit-level=high` 실행
+- **보안 감사** ([`audit.yml`](.github/workflows/audit.yml)): `main` 대상 PR에서 `package.json`·`package-lock.json`이 바뀐 경우, 그리고 매주 월요일 02:00(UTC)에 `npm audit --audit-level=high` 실행
 - **배포**: [`vercel.json`](vercel.json)이 보안 헤더, `/assets/*` 장기 캐시, `/api/*`·`/oauth2/*`의 `https://api.comingg.com` 리라이트, SPA 폴백을 정의합니다. Vercel Analytics·Speed Insights를 사용합니다. 이 레포에는 배포 워크플로우가 없습니다.
 
 ---
@@ -303,6 +305,21 @@ Claude Code 에이전트·스킬·훅으로 이슈부터 PR까지 진행합니�
 
 `fe-review` 스킬과 두 에이전트는 이 레포의 [`.claude/`](.claude/)에 포함돼 있습니다. `/issue`, `/plan-issue`, `/commit`, `/pr`은 작성자의 전역 Claude Code 스킬이고 `/simplify`는 Claude Code 기본 스킬이라 레포에는 없습니다.
 
+### 사용 플러그인
+
+[`.claude/settings.json`](.claude/settings.json)의 `enabledPlugins` 기준입니다.
+
+| 플러그인 | 용도 | 상태 |
+|---------|------|------|
+| `playwright` | 브라우저 자동화·E2E 테스트 MCP 서버 (화면 확인·스크린샷) | 사용 |
+| `hallmark` | AI 생성물 티가 나지 않는 디자인 스킬 | 사용 |
+| `taste-skill` | 실제 브라우저로 확인하는 전문 웹사이트 디자인 스킬 | 사용 |
+| `impeccable` | 프론트엔드 디자인 감각용 스킬 (polish·audit·critique 등 명령, 안티패턴 탐지) | 사용 |
+| `ponytail` | 가장 단순한 해법을 강제하는 "lazy senior dev" 모드 (YAGNI, 요청 없는 추상화 금지) | 사용 |
+| `frontend-design` | UI/UX 구현용 프론트엔드 디자인 스킬 | 이 레포에서 끔 |
+| `humanize-korean` | AI가 쓴 한글 텍스트를 사람 글처럼 윤문 | 이 레포에서 끔 (개인 플러그인) |
+| `diagram-design` | HTML·SVG 다이어그램 생성 | 이 레포에서 끔 (개인 플러그인) |
+
 ### 에이전트 역할 분리와 병렬 실행
 
 | 에이전트 | 역할 | 수정 범위 |
@@ -310,13 +327,7 @@ Claude Code 에이전트·스킬·훅으로 이슈부터 PR까지 진행합니�
 | [`write-tests`](.claude/agents/write-tests.md) | 테스트 작성, 테스트 컨벤션(파일 위치·쿼리 우선순위·API 모킹 방식)의 기준 문서 | `*.test.js(x)`, `src/test/` — 테스트를 통과시키려고 구현 코드를 고치지 않고, 버그로 보이면 보고만 한다 |
 | [`web-design`](.claude/agents/web-design.md) | 디자인·UX 검토, 신규 기능의 FE 구현 범위 검토 | 코드 대신 진단·구현안(토큰·CSS Modules 코드·breakpoint별 레이아웃)을 제시 |
 
-`write-tests`는 테스트 대상이 서로 독립적일 때 병렬로 실행합니다.
-
-- 서로 import하지 않는 대상이 **3개 이상**이면 단일 응답에서 병렬 호출하고, 1~2개면 순차 작성한다 (에이전트 cold start 비용이 시간 이득보다 크기 때문)
-- 호출 전에 `vite.config.js`의 `test` 블록과 기존 테스트 예제 1개를 프롬프트에 넣어 에이전트의 중복 탐색을 줄인다
-- 스토어·훅 → 이를 쓰는 컴포넌트 순서는 유지한다 (컴포넌트 테스트가 스토어·훅 계약을 전제)
-
-스타일·반응형 전용 변경(`ui` 커밋)은 테스트 대상이 아니며 브라우저에서 직접 확인합니다.
+`write-tests`는 테스트 대상이 서로 독립적이고 3개 이상일 때만 병렬로 실행하고, 1~2개면 순차 작성합니다. 호출 전 준비와 의존 순서 등 상세 규칙은 [`CLAUDE.md`](CLAUDE.md)의 "병렬 테스트 작성"을 따릅니다.
 
 ### 코드 리뷰 (`/fe-review`)
 
@@ -324,7 +335,6 @@ Claude Code 에이전트·스킬·훅으로 이슈부터 PR까지 진행합니�
 
 - **반응형**: breakpoint는 `767px`·`900px`·`1279px`만 허용 — `480px` 등 비표준 값은 critical
 - **스타일**: `Xxx.jsx` + `Xxx.module.css` 페어링, 전역 CSS import 금지, 색상은 `index.css` 토큰 사용 (리터럴은 다크 모드에서 전환되지 않음)
-- **목 데이터**: `MOCK_*_MAP` + `// TODO: API 연동 후 제거` 표기, API 연동 후 잔존 여부
 - **인증·권한**: 비로그인 보호 기능은 페이지 이동이 아닌 로그인 모달(현재 URL 유지), 관리자 경로는 `AdminRoute`, 토큰을 Web Storage에 저장 금지
 - **API·상태**: `axios` 직접 호출 금지(`services/api.js` 인스턴스 경유), 서버 상태는 React Query, 경로는 `ROUTES` 상수
 - **접근성**: 클릭 가능한 `div`, `alt`·`aria-label` 누락, 모달 포커스 트랩(`useModalA11y`), 터치 영역 44px
