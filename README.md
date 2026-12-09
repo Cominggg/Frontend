@@ -144,9 +144,11 @@
 | 글쓰기·수정 | `/community/write`, `/community/:id/edit` | 게시글 에디터 _(로그인 필요)_ |
 | 공지 상세 | `/community/notices/:id` | 공지사항 |
 | 회원가입 | `/signup` | 소셜 로그인 후 닉네임 설정·약관 동의 |
-| 약관 | `/terms`, `/privacy` | 서비스 이용약관, 개인정보처리방침 |
+| 약관·정책 | `/terms`, `/privacy`, `/operation-policy` | 서비스 이용약관, 개인정보처리방침, 운영정책 |
+| 크레딧 | `/credits` | 데이터 출처·오픈소스 크레딧 |
+| 회원 탈퇴 | `/account/delete` | 탈퇴 절차 |
 | 마이페이지 | `/me/*` | 관심 아티스트, 예정·다녀온 공연, 내 문의, 설정 _(로그인 필요)_ |
-| 관리자 | `/admin/*` | 공연·아티스트 데이터, 승인 대기·제외 공연, 문의, 신고, 공지, 약관 관리 _(관리자 전용)_ |
+| 관리자 | `/admin/*` | 공연·아티스트 데이터, 승인 대기·제외 공연, 문의, 신고, 회원, 공지, 약관 관리 _(관리자 전용)_ |
 
 ---
 
@@ -198,7 +200,11 @@ VITE_API_BASE_URL=http://localhost:8080
 npm run dev
 ```
 
-`http://localhost:5173` 에서 확인할 수 있습니다.
+`http://localhost:5173` 에서 확인할 수 있습니다. 포트와 백엔드 주소를 바꿔 띄우려면 다음과 같이 실행합니다 (Orca 워커 QA는 웹 15173, BE 18080).
+
+```bash
+VITE_API_BASE_URL=http://localhost:18080 npm run dev -- --port 15173 --strictPort
+```
 
 ---
 
@@ -233,8 +239,8 @@ src/
 │   ├── layout/         # 헤더, 푸터, PrivateRoute, AdminRoute
 │   └── ui/             # 공통 UI (Badge, Pagination, EmptyState 등)
 ├── services/           # 도메인별 API 함수 (Axios 인스턴스 기반)
-├── stores/             # Zustand 스토어 (auth, loginModal, theme)
-├── hooks/              # 공통 훅 (모달 접근성, 가로 스크롤, 페이지 메타)
+├── stores/             # Zustand 스토어 (auth, loginModal, suspension, theme)
+├── hooks/              # 공통 훅 (모달 접근성, 가로 스크롤, 페이지 메타, 내 정보 갱신)
 ├── constants/          # 라우트 경로 등 상수
 ├── utils/              # 날짜·Spotify·구조화 데이터 등 유틸
 └── test/               # 테스트 공통 setup

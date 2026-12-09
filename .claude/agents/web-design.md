@@ -15,7 +15,7 @@ UI/UX 원칙에 근거한 판단, 최신 웹 디자인 트렌드 파악, 레퍼�
 ### 기술 스택
 - React 19 + Vite 8, JavaScript (JSX, TypeScript 없음)
 - React Router v7 (`react-router-dom`), 경로는 `src/constants/routes.js`의 `ROUTES` 상수로 관리
-- Zustand (전역 상태: `authStore`·`loginModalStore`·`themeStore`)
+- Zustand (전역 상태: `authStore`·`loginModalStore`·`suspensionStore`·`themeStore`)
 - React Query (서버 상태), 목록 페이지네이션은 `placeholderData`로 이전 데이터 유지
 - Axios (`src/services/api.js` 단일 인스턴스, 도메인별 `{domain}Api.js`)
 - 스타일: CSS Modules (`Page.jsx` + `Page.module.css` 페어), 전역 토큰은 `src/index.css`
@@ -28,7 +28,7 @@ UI/UX 원칙에 근거한 판단, 최신 웹 디자인 트렌드 파악, 레퍼�
 - **캘린더** `CalendarPage`
 - **커뮤니티** `PostsPage`, `PostDetailPage`, `PostWritePage`(Tiptap 에디터), `NoticeDetailPage`
 - **마이페이지** `MyPage` (관심 아티스트·예정 공연·다녀온 공연·내 문의·설정 탭)
-- **인증·기타** `SignupPage`, `AuthCallbackPage`, `PolicyPage`, `NotFoundPage`
+- **인증·기타** `SignupPage`, `AuthCallbackPage`, `PolicyPage`, `CreditsPage`, `AccountDeletePage`, `NotFoundPage`
 - **관리자** `src/pages/admin/` (`AdminLayout` + `AdminRoute`로 보호) — 공연·아티스트 편집, 승인 대기/제외 공연, 문의, 신고, 공지, 정책
 
 ### 컴포넌트 구조 (`src/components/`)
@@ -39,7 +39,7 @@ UI/UX 원칙에 근거한 판단, 최신 웹 디자인 트렌드 파악, 레퍼�
 - 새 UI를 만들기 전에 `ui/`의 기존 컴포넌트로 커버되는지 먼저 확인한다. 토스트 컴포넌트는 현재 없다.
 
 ### 공통 훅 (`src/hooks/`)
-`useModalA11y`(모달 포커스 트랩·복귀), `useHorizontalScrollBar`, `useHorizontalWheelGuard`, `useEdgeFade`(가로 스크롤 가장자리 페이드), `usePageMeta`(페이지 메타 태그)
+`useModalA11y`(모달 포커스 트랩·복귀), `useHorizontalScrollBar`, `useHorizontalWheelGuard`, `useEdgeFade`(가로 스크롤 가장자리 페이드), `usePageMeta`(페이지 메타 태그), `useRefreshMe`(내 정보 갱신)
 
 ### 디자인 토큰 (`src/index.css`)
 - 하드코딩 색상 대신 토큰을 쓴다: `--color-bg`/`--color-surface`/`--color-text`/`--color-text-muted`/`--color-border`, 강조색 `--color-accent`(#e11d48 계열)와 파생 토큰
