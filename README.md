@@ -200,22 +200,17 @@ Claude Code로 이슈부터 PR까지 진행합니다. 단계별로 쓰는 스킬
 | 리뷰 | [`/fe-review`](.claude/skills/fe-review/SKILL.md), `/simplify` |
 | PR | `/commit`, `/pr` |
 
-링크가 있는 것은 이 레포의 [`.claude/`](.claude/)에 있고, 나머지는 전역 또는 Claude Code 기본 스킬입니다. 개발 흐름·병렬 테스트 작성 규칙은 [`CLAUDE.md`](CLAUDE.md), 훅과 코드 리뷰 체크리스트는 [`.claude/`](.claude/)에 있습니다.
+개발 흐름·병렬 테스트 작성 규칙은 [`CLAUDE.md`](CLAUDE.md), 훅과 코드 리뷰 체크리스트는 [`.claude/`](.claude/)에 있습니다.
 
 ### 사용 플러그인
 
 | 플러그인 | 용도 |
 |---------|------|
-| [Playwright](https://github.com/microsoft/playwright-mcp) (`claude-plugins-official`) | 브라우저 자동화 MCP — 화면 QA·스크린샷 |
+| [Playwright](https://github.com/microsoft/playwright-mcp) | 브라우저 자동화 MCP — 화면 QA·스크린샷 |
 | [impeccable](https://github.com/pbakaus/impeccable) | 프론트엔드 디자인 스킬 (polish·audit·critique 명령, 안티패턴 탐지) |
 | [hallmark](https://github.com/Nutlope/hallmark) | AI 생성물 티가 나지 않는 디자인 스킬 |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) | 실제 브라우저로 확인하는 웹사이트 디자인 스킬 |
-
-[Ponytail](https://github.com/DietrichGebert/ponytail)(가장 단순한 해법을 쓰게 하는 모드)은 [`.claude/settings.json`](.claude/settings.json)에서 켜 두고 적용 중입니다.
-
-### 레포 간 작업
-
-여러 레포에 걸친 변경은 Specification 레포의 조율 세션이 G0(기획)·G1(계약)·G2(결과)·G3(배포) 게이트로 진행하고, 레포별 구현·리뷰·QA·PR은 워크트리마다 분리된 워커가 맡습니다. 이 레포의 [`orca.yaml`](orca.yaml)이 워커 워크트리의 환경(`.env`)을 준비합니다.
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | 가장 단순한 해법을 택하는 코딩 모드 |
 
 ## 관련 레포지토리
 
