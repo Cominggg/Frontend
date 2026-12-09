@@ -142,9 +142,6 @@ beforeEach(() => {
 - 비로그인 사용자가 보호 기능(팔로우·평점·글쓰기 등)을 누르면 **페이지 이동이 아니라** `useLoginModalStore.getState().isOpen === true`가 되어야 한다. `redirectUri`가 현재 경로로 설정됐는지도 함께 확인한다.
 - `AdminRoute`/`PrivateRoute` 자체를 테스트할 때는 `MemoryRouter` + `Routes`로 보호 경로와 이동 대상 경로를 함께 렌더링해 결과 화면을 단언한다.
 
-### 인라인 목 데이터(`MOCK_*_MAP`) 페이지
-`// TODO: API 연동 후 제거`가 붙은 목 데이터는 곧 사라질 값이다. 목 데이터의 **구체적인 내용**(특정 아티스트명 등)을 단언하지 말고, 렌더링 구조·상호작용만 검증한다.
-
 ### jsdom 한계
 - 레이아웃·CSS가 계산되지 않는다. 반응형 breakpoint, 스타일, 스크롤 위치, 요소 크기는 테스트하지 않는다 (시각 검증은 브라우저 수동 확인 영역).
 - `window.matchMedia`, `IntersectionObserver`, `ResizeObserver`가 없다. 필요한 테스트 파일에서만 `vi.stubGlobal`로 스텁하고, 전역 setup에는 넣지 않는다.

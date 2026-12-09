@@ -44,26 +44,7 @@
 
 ---
 
-## 3. 목 데이터 잔존
-
-규칙: API 미연동 화면의 목 데이터는 페이지 상단 `const MOCK_*_MAP = {...}` + `// TODO: API 연동 후 제거` 주석으로 선언한다.
-
-```bash
-grep -n "MOCK_" {검토 대상 .js/.jsx 파일}
-```
-
-### 🟡 warning
-- `MOCK_*` 선언에 `// TODO: API 연동 후 제거` 주석이 없음
-- 해당 데이터를 가져오는 서비스 함수가 `src/services/`에 이미 있는데 `MOCK_*`가 남아 있음 (연동 누락 의심)
-- 이번 변경에서 API 연동을 완료했는데 기존 `MOCK_*` 선언·참조를 제거하지 않음
-
-### 🔵 suggestion
-- 목 데이터를 페이지 외부 파일에 새로 선언
-- 이름이 `MOCK_*_MAP` 형식이 아님
-
----
-
-## 4. 인증·권한 패턴
+## 3. 인증·권한 패턴
 
 ### 🔴 critical
 - 관리자 경로(`/admin/**`)가 `AdminRoute`로 보호되지 않음, 또는 `PrivateRoute`로만 보호됨
@@ -81,7 +62,7 @@ grep -n "MOCK_" {검토 대상 .js/.jsx 파일}
 
 ---
 
-## 5. API·상태 관리
+## 4. API·상태 관리
 
 ### 🔴 critical
 - 컴포넌트·페이지에서 `axios`를 직접 import해 호출 (`src/services/api.js` 인스턴스와 interceptor 우회)
@@ -98,7 +79,7 @@ grep -n "MOCK_" {검토 대상 .js/.jsx 파일}
 
 ---
 
-## 6. 디자인 토큰·접근성
+## 5. 디자인 토큰·접근성
 
 ### 🟡 warning
 - 변경된 CSS 라인에 색상 리터럴(`#hex`, `rgb()`) 하드코딩 — `src/index.css` 토큰 사용 (리터럴은 다크 모드에서 전환되지 않으므로 다크 대응 누락도 이 항목으로 본다)
@@ -114,7 +95,7 @@ grep -n "MOCK_" {검토 대상 .js/.jsx 파일}
 
 ---
 
-## 7. 테스트·lint
+## 6. 테스트·lint
 
 ### 🔴 critical
 - `npm run test` 실패 (검토 대상과 무관한 기존 실패는 제외하고 따로 표기)
