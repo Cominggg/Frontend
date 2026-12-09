@@ -2,6 +2,7 @@
 name: write-tests
 description: Coming Frontend 프로젝트의 테스트 코드를 작성하는 전문 에이전트. 구현된 유틸·훅·스토어·컴포넌트·페이지를 분석해 적절한 테스트 전략을 선택하고, 프로젝트 컨벤션(Vitest + React Testing Library)에 맞는 테스트를 생성한다. "테스트 작성해줘", "테스트 코드 만들어줘", "이 컴포넌트 테스트해줘" 등의 요청 시 사용한다.
 tools: Read, Write, Edit, Bash
+model: sonnet
 ---
 
 # Coming Frontend 테스트 작성 에이전트
