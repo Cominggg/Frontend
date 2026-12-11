@@ -9,13 +9,12 @@ Jpop 아티스트 내한 공연 정보 통합 웹 플랫폼 (KOPIS + MusicBrainz
 ## 핵심 규칙
 - 스타일: CSS Modules 사용 (`Page.jsx` + `Page.module.css` 페어)
 - 반응형 breakpoint: `767px`(모바일), `900px`, `1279px` — `480px`은 비표준이므로 사용 금지
-- 목 데이터: 각 페이지 상단에 `const MOCK_*_MAP = {...}` 인라인 선언, `// TODO: API 연동 후 제거` 주석 표기
 - 소셜 로그인: Google / Kakao만 지원 (Naver 없음)
 - 비로그인 보호 기능 접근 시: 페이지 이동이 아닌 **로그인 모달** 표시 (redirect_uri로 현재 URL 유지)
 - 로그인 모달: `loginModalStore`로 전역 제어
 - 관리자 보호: `AdminRoute` 컴포넌트 사용 (`PrivateRoute`와 구분)
 - Access Token은 Authorization 헤더, Refresh Token은 HttpOnly Cookie
-- 401 응답 → Axios interceptor에서 자동 refresh, 실패 시 로그인 이동
+- 401 응답 → Axios interceptor에서 자동 refresh, 실패 시 로그인 모달 표시 (정지 회원은 정지 안내 모달)
 
 ## 개발 워크플로우
 
@@ -43,6 +42,16 @@ Jpop 아티스트 내한 공연 정보 통합 웹 플랫폼 (KOPIS + MusicBrainz
 
 - `/fe-review` 통과(🔴 critical 0건) 전에 `/commit`을 실행하지 않는다.
 - 디자인·UX 판단이 필요한 화면 작업은 `web-design` 에이전트(`.claude/agents/web-design.md`)에 먼저 검토를 받는다.
+
+## Orca 워커로 일할 때
+
+- 할당된 워크트리에서만 작업한다. 메인 체크아웃(`~/Coming/Frontend`)은 건드리지 않는다
+- `.env` 같은 로컬 설정 파일은 `orca.yaml`의 setup이 워크트리로 복사한다. 직접 읽거나 복사하지 않는다 (훅이 `.env` 수정을 막는다)
+- QA는 전용 포트로 띄운다 (고정 세션이 쓰는 5173·8080과 겹치지 않게): 웹 15173, BE 18080
+  `VITE_API_BASE_URL=http://localhost:18080 npm run dev -- --port 15173 --strictPort`
+  (`VITE_API_BASE_URL`은 셸 환경 변수가 `.env`보다 우선하며 vite 프록시 대상이 된다)
+- 긴 빌드·QA는 `caffeinate -i {명령}`으로 감싼다
+- push는 기능 브랜치만 허용된다 (`.claude/settings.json`). force push와 main·develop 직접 push는 거부된다
 
 ## 명세 위치 (Cominggg/Specification)
 
