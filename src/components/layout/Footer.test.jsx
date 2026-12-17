@@ -36,4 +36,18 @@ describe('Footer', () => {
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
+
+  it('공식 채널의 Android 앱 다운로드 링크는 footer referrer를 붙인 Google Play로 새 탭 연결', () => {
+    renderFooter()
+
+    const nav = screen.getByRole('navigation', { name: '공식 채널' })
+    const link = within(nav).getByRole('link', { name: 'Android 앱 다운로드' })
+
+    expect(link).toHaveAttribute(
+      'href',
+      'https://play.google.com/store/apps/details?id=com.comingg.app&referrer=utm_source%3Dweb%26utm_medium%3Dfooter',
+    )
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
 })

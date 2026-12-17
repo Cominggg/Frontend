@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 import DiscordIcon from '@/components/ui/DiscordIcon'
 import { ROUTES } from '@/constants/routes'
-import { SUPPORT_EMAIL } from '@/constants/site'
+import { SUPPORT_EMAIL, getPlayStoreUrl } from '@/constants/site'
 import styles from './Footer.module.css'
 
 function Footer() {
@@ -20,6 +20,14 @@ function Footer() {
             >
               <DiscordIcon size={16} />
               디스코드
+            </a>
+            <a
+              href={getPlayStoreUrl('footer')}
+              className={styles.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Android 앱 다운로드
             </a>
           </nav>
           <nav className={styles.links} aria-label="정책 링크">
