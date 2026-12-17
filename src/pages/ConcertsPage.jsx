@@ -95,23 +95,29 @@ function ConcertsPage() {
       ? 'startDate,asc'
       : 'startDate,desc'
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['concerts', urlQuery || undefined, statusParam, effectiveFollowedOnly, effectiveFollowedOnly ? user?.id : undefined, ticketOpenPending, sortParam, currentPage],
+  const pageQuery = (page) => ({
+    queryKey: ['concerts', urlQuery || undefined, statusParam, effectiveFollowedOnly, effectiveFollowedOnly ? user?.id : undefined, ticketOpenPending, sortParam, page],
     queryFn: () => getConcerts({
       q: urlQuery || undefined,
       status: statusParam,
       followedOnly: effectiveFollowedOnly || undefined,
       ticketOpenPending: ticketOpenPending || undefined,
       sort: sortParam,
-      page: currentPage - 1,
+      page: page - 1,
       size: ITEMS_PER_PAGE,
     }),
-    placeholderData: (prev) => prev,
   })
+
+  // 이전 응답은 페이지네이션을 유지하는 데만 쓰고(누른 링크의 포커스 보존), 목록·건수 자리에는 스켈레톤을 보인다
+  const { data, isLoading, isPlaceholderData } = useQuery({ ...pageQuery(currentPage), placeholderData: (prev) => prev })
+  const showSkeleton = isLoading || isPlaceholderData
 
   const concerts = data?.content ?? []
   const totalElements = data?.totalElements ?? 0
   const totalPages = data?.totalPages ?? 1
+
+  // 다음 페이지를 미리 받아 두어 '다음'으로 넘길 때는 API 대기 없이 바로 바뀌게 한다
+  useQuery({ ...pageQuery(currentPage + 1), enabled: currentPage < totalPages, retry: false })
 
   function handleQueryClear() {
     setInputValue('')
@@ -154,7 +160,7 @@ function ConcertsPage() {
         {/* 헤더 */}
         <PageHeader title="공연">
           <p className={styles.pageCount}>
-            {isLoading ? '' : `${totalElements.toLocaleString()}건`}
+            {showSkeleton ? '' : `${totalElements.toLocaleString()}건`}
           </p>
         </PageHeader>
 
@@ -223,7 +229,7 @@ function ConcertsPage() {
         </div>
 
         {/* 공연 그리드 */}
-        {isLoading ? (
+        {showSkeleton ? (
           <div className={styles.grid}>
             {Array.from({ length: 8 }).map((_, i) => (
               <ConcertCardSkeleton key={i} />
