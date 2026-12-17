@@ -5,6 +5,7 @@ import { refreshAccessToken } from '@/services/api'
 import { getMe } from '@/services/authApi'
 import LoginModal from '@/components/auth/LoginModal'
 import SuspensionNoticeModal from '@/components/auth/SuspensionNoticeModal'
+import AppInstallBanner from './AppInstallBanner'
 import Footer from './Footer'
 import Header from './Header'
 import styles from './Layout.module.css'
@@ -41,6 +42,7 @@ function Layout({ children }) {
 
   return (
     <div className={styles.root}>
+      <AppInstallBanner />
       <Header />
       <main className={styles.main}>{children}</main>
       <Footer />
