@@ -7,6 +7,7 @@ import BackButton from '@/components/ui/BackButton'
 import Badge from '@/components/ui/Badge'
 import EmptyState from '@/components/ui/EmptyState'
 import InquiryModal from '@/components/ui/InquiryModal'
+import PosterImage from '@/components/ui/PosterImage'
 import RatingSection from '@/components/rating/RatingSection'
 import RelatedPostsSection from '@/components/post/RelatedPostsSection'
 import usePageMeta from '@/hooks/usePageMeta'
@@ -181,7 +182,7 @@ function ConcertDetailPage() {
                   <span className={styles.thumbnailArtistName}>{artistDisplayName}</span>
                 </div>
               ) : (
-                <img
+                <PosterImage
                   src={toKopisHttpsUrl(posterUrl)}
                   alt={artistDisplayName}
                   className={styles.thumbnail}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
+import PosterImage from '@/components/ui/PosterImage'
 import { ROUTES } from '@/constants/routes'
 import { CONCERT_STATUS_COLOR, CONCERT_STATUS_LABEL } from '@/constants/concert'
 import { formatDate } from '@/utils/date'
@@ -38,7 +39,7 @@ function DayConcertPoster({ posterUrl, title }) {
   return (
     <div className={styles.poster}>
       {posterUrl && !imgFailed && (
-        <img
+        <PosterImage
           src={toKopisHttpsUrl(posterUrl)}
           alt={title}
           loading="lazy"

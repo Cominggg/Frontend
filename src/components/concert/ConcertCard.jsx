@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
 import Badge from '@/components/ui/Badge'
+import PosterImage from '@/components/ui/PosterImage'
 import StarRating from '@/components/ui/StarRating'
 import { ROUTES } from '@/constants/routes'
 import { formatDate } from '@/utils/date'
@@ -49,7 +50,7 @@ function ConcertCard({ concert, priority = false }) {
             <span className={styles.posterArtistName}>{artistDisplayName}</span>
           </div>
         ) : (
-          <img
+          <PosterImage
             src={toKopisHttpsUrl(posterUrl)}
             alt={title}
             className={styles.poster}

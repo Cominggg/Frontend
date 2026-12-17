@@ -86,6 +86,11 @@ li:last-child .item {
   object-fit: cover;
 }
 
+/* 38px 폭에서는 shimmer 띠가 거의 보이지 않아 정적 배경만 둔다 */
+.poster > span {
+  animation: none;
+}
+
 .info {
   flex: 1;
   min-width: 0;

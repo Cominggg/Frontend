@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ConcertCard from './ConcertCard'
 
@@ -62,5 +62,15 @@ describe('ConcertCard', () => {
     renderCard({ concert, priority })
 
     expect(screen.queryByRole('img', { name: concert.title })).not.toBeInTheDocument()
+  })
+
+  it('포스터 로드가 실패하면 이미지 대신 아티스트 플레이스홀더 표시', () => {
+    const concert = makeConcert()
+    renderCard({ concert })
+
+    fireEvent.error(screen.getByRole('img', { name: concert.title }))
+
+    expect(screen.queryByRole('img', { name: concert.title })).not.toBeInTheDocument()
+    expect(screen.getAllByText('YOASOBI')).toHaveLength(2)
   })
 })
