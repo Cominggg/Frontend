@@ -70,22 +70,28 @@ function ArtistsPage() {
     return () => clearTimeout(timer)
   }, [inputValue, setSearchParams])
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['artists', urlQuery, currentPage, effectiveFollowedOnly, isComing, sort],
+  const pageQuery = (page) => ({
+    queryKey: ['artists', urlQuery, page, effectiveFollowedOnly, isComing, sort],
     queryFn: () => getArtists({
       name: urlQuery || undefined,
       following: effectiveFollowedOnly || undefined,
       isComing: isComing || undefined,
       sort: sort === DEFAULT_SORT ? undefined : sort,
-      page: currentPage - 1,
+      page: page - 1,
       size: PAGE_SIZE,
     }),
-    placeholderData: (prev) => prev,
   })
+
+  // 이전 응답은 페이지네이션을 유지하는 데만 쓰고(누른 링크의 포커스 보존), 목록·건수 자리에는 스켈레톤을 보인다
+  const { data, isLoading, isPlaceholderData } = useQuery({ ...pageQuery(currentPage), placeholderData: (prev) => prev })
+  const showSkeleton = isLoading || isPlaceholderData
 
   const artists = data?.content ?? []
   const totalElements = data?.totalElements ?? 0
   const totalPages = data?.totalPages ?? 1
+
+  // 다음 페이지를 미리 받아 두어 '다음'으로 넘길 때는 API 대기 없이 바로 바뀌게 한다
+  useQuery({ ...pageQuery(currentPage + 1), enabled: currentPage < totalPages, retry: false })
 
   function handleQueryChange(e) {
     setInputValue(e.target.value)
@@ -166,7 +172,7 @@ function ArtistsPage() {
         {/* 헤더 */}
         <PageHeader title="아티스트">
           <p className={styles.pageCount}>
-            {isLoading ? '' : `${totalElements.toLocaleString()}명`}
+            {showSkeleton ? '' : `${totalElements.toLocaleString()}명`}
           </p>
         </PageHeader>
 
@@ -228,7 +234,7 @@ function ArtistsPage() {
         </div>
 
         {/* 아티스트 그리드 */}
-        {isLoading ? (
+        {showSkeleton ? (
           <div className={styles.grid}>
             {Array.from({ length: 8 }).map((_, i) => (
               <ArtistCardSkeleton key={i} />
