@@ -1,0 +1,24 @@
+name: Scheduled Rebuild
+
+# sitemap.xml(prebuild)과 URL별 HTML(postbuild prerender-meta)은 빌드 때만 만들어져,
+# 배포 뒤 어드민이 추가한 공연이 빠진다. 매일 Vercel Deploy Hook으로 재빌드해 반영한다.
+on:
+  schedule:
+    - cron: '0 19 * * *' # 매일 04:00 KST
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Trigger Vercel Deploy Hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::VERCEL_DEPLOY_HOOK_URL secret이 설정되지 않았습니다"
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK"

@@ -26,9 +26,27 @@
       "source": "/oauth2/:path*",
       "destination": "https://api.comingg.com/oauth2/:path*"
     },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/auth/callback", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" },
+    { "source": "/artists", "destination": "/index.html" },
+    { "source": "/artists/:id", "destination": "/index.html" },
+    { "source": "/concerts", "destination": "/index.html" },
+    { "source": "/concerts/:id", "destination": "/index.html" },
+    { "source": "/releases", "destination": "/index.html" },
+    { "source": "/releases/:id", "destination": "/index.html" },
+    { "source": "/calendar", "destination": "/index.html" },
+    { "source": "/community", "destination": "/index.html" },
+    { "source": "/community/write", "destination": "/index.html" },
+    { "source": "/community/notices/:id", "destination": "/index.html" },
+    { "source": "/community/:id", "destination": "/index.html" },
+    { "source": "/community/:id/edit", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/operation-policy", "destination": "/index.html" },
+    { "source": "/credits", "destination": "/index.html" },
+    { "source": "/account/delete", "destination": "/index.html" },
+    { "source": "/me/:path*", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
   ]
 }

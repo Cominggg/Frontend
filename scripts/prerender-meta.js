@@ -34,6 +34,10 @@ async function writePage(template, pathname, meta, { withCanonical }) {
 async function main() {
   const template = await readFile(path.join(DIST_DIR, 'index.html'), 'utf-8')
 
+  // vercel.json rewrite에 없는 경로는 Vercel이 404.html을 404 상태로 서빙한다. soft 404를 막으면서
+  // 화면은 SPA의 NotFound가 뜨도록 원본 index.html을 복사해 두고, API 수집 실패와 무관하게 먼저 만든다.
+  await writeFile(path.join(DIST_DIR, '404.html'), template, 'utf-8')
+
   // 목록 페이지는 쿼리와 무관하게 같은 파일이 서빙되는데 ?page=N의 canonical은 JS가 따로 지정하므로,
   // 목록·정적 페이지의 canonical은 JS(usePageMeta)에만 맡긴다.
   for (const [pathname, meta] of Object.entries(STATIC_PAGE_META)) {
