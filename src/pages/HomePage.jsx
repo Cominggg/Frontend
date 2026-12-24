@@ -203,6 +203,7 @@ function HomePage() {
 
   return (
     <div className={styles.page}>
+      <h1 className={styles.srOnly}>J-POP 내한 공연 일정</h1>
 
       {/* mainZone: 인기 공연 (왼쪽 3건) + 예매 일정 패널 (오른쪽) */}
       <div className={styles.mainZone}>
