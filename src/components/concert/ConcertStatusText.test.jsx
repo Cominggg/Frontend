@@ -35,4 +35,12 @@ describe('ConcertStatusText', () => {
     rerender(<ConcertStatusText status="UPCOMING" startDate="2026-09-24" />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('티켓 오픈 전 UPCOMING: 목록은 오픈 일시, 상세는 "티켓 오픈까지 D-n"', () => {
+    const props = { status: 'UPCOMING', startDate: '2026-10-10', ticketOpenAt: '2026-09-28T20:00:00' }
+    const { rerender } = render(<ConcertStatusText {...props} />)
+    expect(screen.getByText('티켓 오픈 9.28 (월) 20:00')).toBeInTheDocument()
+    rerender(<ConcertStatusText {...props} detail />)
+    expect(screen.getByText('티켓 오픈까지 D-3')).toBeInTheDocument()
+  })
 })

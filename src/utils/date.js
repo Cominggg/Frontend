@@ -58,6 +58,24 @@ export function getKstDday(dateStr, now = new Date()) {
   return diff === 0 ? 'D-DAY' : `D-${diff}`
 }
 
+// 티켓 오픈 전인지. ticketOpenAt은 KST 벽시계 시각('YYYY-MM-DDTHH:mm…', 시간대 없음)
+export function isTicketOpenPending(ticketOpenAt, now = new Date()) {
+  if (!ticketOpenAt) return false
+  return ticketOpenAt.slice(0, 16) > new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 16)
+}
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
+
+// 'YYYY-MM-DDTHH:mm…' → 'M.DD (요일) HH:MM'. 시각이 없으면 'M.DD (요일)'
+export function formatTicketOpen(isoStr) {
+  if (!isoStr) return ''
+  const [datePart, timePart] = isoStr.split('T')
+  const [y, m, d] = datePart.split('-').map(Number)
+  const day = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+  const base = `${m}.${String(d).padStart(2, '0')} (${day})`
+  return timePart ? `${base} ${timePart.slice(0, 5)}` : base
+}
+
 // 'YYYY-MM-DD'가 오늘(KST)보다 며칠 전인지. 오늘=0, 미래·값 없음·형식 오류는 null
 export function getKstDaysSince(dateStr, now = new Date()) {
   if (!dateStr) return null

@@ -199,7 +199,7 @@ function ConcertDetailPage() {
 
             {/* 상태 문구 + 아티스트명 */}
             <div className={styles.topMeta}>
-              <ConcertStatusText status={status} startDate={startDate} />
+              <ConcertStatusText status={status} startDate={startDate} ticketOpenAt={ticketOpenAt} detail />
               <span className={styles.artistLinks}>
                 {artists.map((artist, i) => (
                   <span key={artist.artistId}>

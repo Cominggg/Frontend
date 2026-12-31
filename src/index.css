@@ -17,14 +17,15 @@
   --calendar-saturday: #3b82f6;
 
   /* 티켓팅 상태 색상 */
-  --ticketing-upcoming: #ea580c;
+  --ticketing-upcoming: #c2410c;
+  --ticketing-stage-bg: rgba(194, 65, 12, 0.88); /* 포스터 위 티켓 오픈 문구 바탕 (테마 무관) */
   --ticketing-available: #10b981;
   --ticketing-available-hover: #059669;
 
   /* 티켓팅 임박도 레일 그라데이션 (가까운 일정 → 먼 일정) — 주황 계열 스케일.
      레일 선처럼 배경 위에 "칠해지는" 용도라 far로 갈수록 밝게(옅게) 만들어도
      무방하다. */
-  --ticketing-rail-near: var(--ticketing-upcoming);
+  --ticketing-rail-near: #ea580c;
   --ticketing-rail-mid: #fb923c;
   --ticketing-rail-far: #fed7aa;
 
@@ -174,6 +175,7 @@
   --_dk-ticketing-dday-near: #fb923c;
   --_dk-ticketing-dday-mid: #f5a35c;
   --_dk-ticketing-dday-far: #c9a58c;
+  --_dk-ticketing-upcoming: #fb923c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -207,6 +209,7 @@
     --ticketing-dday-near: var(--_dk-ticketing-dday-near);
     --ticketing-dday-mid: var(--_dk-ticketing-dday-mid);
     --ticketing-dday-far: var(--_dk-ticketing-dday-far);
+    --ticketing-upcoming: var(--_dk-ticketing-upcoming);
     color-scheme: dark;
   }
 }
@@ -241,6 +244,7 @@ html[data-theme="dark"] {
   --ticketing-dday-near: var(--_dk-ticketing-dday-near);
   --ticketing-dday-mid: var(--_dk-ticketing-dday-mid);
   --ticketing-dday-far: var(--_dk-ticketing-dday-far);
+  --ticketing-upcoming: var(--_dk-ticketing-upcoming);
   color-scheme: dark;
 }
 

@@ -11,15 +11,19 @@
   min-width: 0;
 }
 
-.ended .posterWrap,
-.ended .info {
+/* 지난 공연: 포스터·제목만 옅게. 제목은 4.5:1 대비가 남도록 0.6 */
+.ended .posterWrap {
   opacity: 0.5;
+}
+
+.ended .title {
+  opacity: 0.6;
 }
 
 .card:hover {
   transform: translateY(-4px);
   border-color: var(--color-action-border);
-  box-shadow: 0 8px 32px var(--color-action-dim);
+  box-shadow: var(--shadow-md);
 }
 
 /* 포스터 */
@@ -165,10 +169,17 @@
   gap: 0.25rem;
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-xs);
-  background: rgba(234, 88, 12, 0.88);
+  background: var(--ticketing-stage-bg);
   color: var(--color-on-accent);
   font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.5;
   letter-spacing: 0.01em;
   backdrop-filter: blur(2px);
+}
+
+/* 티켓팅 D-n이 4일 이상 남으면 주황 대신 회색 */
+.ticketFar {
+  background: var(--color-stage-translucent);
+  color: var(--color-on-stage);
 }

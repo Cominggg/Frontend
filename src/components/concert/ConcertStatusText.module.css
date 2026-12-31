@@ -13,3 +13,13 @@
   background: var(--color-stage-translucent);
   color: var(--color-on-stage);
 }
+
+/* 티켓 오픈 문구: 주황은 티켓 오픈 표시 전용 */
+.ticket {
+  color: var(--ticketing-dday-near);
+}
+
+.onStage.ticket {
+  background: var(--ticketing-stage-bg);
+  color: var(--color-on-stage);
+}

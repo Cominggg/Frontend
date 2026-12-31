@@ -7,7 +7,7 @@ import styles from './ArtistConcertItem.module.css'
 
 // dimEnded: '과거' 탭처럼 목록 전체가 종료 공연이면 흐림을 끈다
 function ArtistConcertItem({ concert, dimEnded = true }) {
-  const { id, title, startDate, endDate, venue, status } = concert
+  const { id, title, startDate, endDate, venue, status, ticketOpenAt } = concert
   const dateRange =
     endDate && endDate !== startDate
       ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
@@ -19,7 +19,7 @@ function ArtistConcertItem({ concert, dimEnded = true }) {
       className={`${styles.item} ${dimEnded && status === 'ENDED' ? styles.ended : ''}`}
     >
       <div className={styles.body}>
-        <ConcertStatusText status={status} startDate={startDate} />
+        <ConcertStatusText status={status} startDate={startDate} ticketOpenAt={ticketOpenAt} />
         <p className={`${styles.title} ${status === 'CANCELLED' ? styles.cancelled : ''}`}>{title}</p>
         <div className={styles.meta}>
           <span className={styles.metaItem}>

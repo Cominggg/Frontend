@@ -23,6 +23,8 @@ function ConcertCard({ concert, priority = false, dimEnded = true }) {
 
   // 취소 공연은 티켓팅 D-n을 그리지 않는다
   const ticketDday = status === 'CANCELLED' ? null : getKstDday(ticketOpenAt)
+  // 티켓팅 D-n 주황은 3일 이내(D-DAY 포함)만, 나머지는 회색
+  const ticketNear = ticketDday === 'D-DAY' || Number(ticketDday?.slice(2)) <= 3
 
   const dateRange = endDate && endDate !== startDate
     ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
@@ -52,14 +54,11 @@ function ConcertCard({ concert, priority = false, dimEnded = true }) {
             onError={() => setImgFailed(true)}
           />
         )}
-        {/* 티켓팅 D-n이 있으면 "공연까지 D-n"만 생략한다 (계약: 배치는 시안에서 정할 때까지 티켓팅만). 공연 중·취소 문구는 늘 그린다 */}
-        {(!ticketDday || status !== 'UPCOMING') && (
-          <div className={styles.badgeWrap}>
-            <ConcertStatusText status={status} startDate={startDate} onStage />
-          </div>
-        )}
+        <div className={styles.badgeWrap}>
+          <ConcertStatusText status={status} startDate={startDate} ticketOpenAt={ticketOpenAt} onStage />
+        </div>
         {ticketDday && (
-          <div className={styles.ticketBadge}>
+          <div className={`${styles.ticketBadge} ${ticketNear ? '' : styles.ticketFar}`}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z" />
             </svg>

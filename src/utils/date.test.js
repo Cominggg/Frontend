@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatDate, formatDateTime, formatRelativeDate, getKstDday, isNewRelease, isSameDay } from './date'
+import { formatDate, formatDateTime, formatRelativeDate, formatTicketOpen, getKstDday, isNewRelease, isSameDay, isTicketOpenPending } from './date'
 
 describe('isSameDay', () => {
   it('시각이 달라도 같은 날짜면 true', () => {
@@ -97,5 +97,22 @@ describe('isNewRelease', () => {
     const lateUtc = new Date('2026-12-30T16:00:00Z') // KST 12-31 01:00
     expect(isNewRelease('2026-12-24', lateUtc)).toBe(true)
     expect(isNewRelease('2026-12-23', lateUtc)).toBe(false)
+  })
+})
+
+describe('isTicketOpenPending', () => {
+  const now = new Date('2026-09-25T03:00:00Z') // 2026-09-25 12:00 KST
+
+  it('KST 벽시계 기준으로 오픈 시각 전이면 true, 지났거나 값이 없으면 false', () => {
+    expect(isTicketOpenPending('2026-09-25T12:01:00', now)).toBe(true)
+    expect(isTicketOpenPending('2026-09-25T12:00:00', now)).toBe(false)
+    expect(isTicketOpenPending(null, now)).toBe(false)
+  })
+})
+
+describe('formatTicketOpen', () => {
+  it("'M.DD (요일) HH:MM'", () => {
+    expect(formatTicketOpen('2026-06-05T20:00:00')).toBe('6.05 (금) 20:00')
+    expect(formatTicketOpen('2026-12-31')).toBe('12.31 (목)')
   })
 })

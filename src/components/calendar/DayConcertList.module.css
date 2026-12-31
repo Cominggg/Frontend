@@ -135,9 +135,12 @@ li:last-child .item {
   flex-shrink: 0;
 }
 
-.ended .poster,
-.ended .info {
+.ended .poster {
   opacity: 0.5;
+}
+
+.ended .concertTitle {
+  opacity: 0.6;
 }
 
 .cancelled {

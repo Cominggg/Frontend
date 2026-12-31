@@ -17,8 +17,8 @@
   background-color: var(--color-surface-hover);
 }
 
-.ended .body {
-  opacity: 0.5;
+.ended .title {
+  opacity: 0.6;
 }
 
 .body {
