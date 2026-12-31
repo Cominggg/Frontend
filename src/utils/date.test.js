@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatDate, formatDateTime, formatRelativeDate, getKstDday, isSameDay } from './date'
+import { formatDate, formatDateTime, formatRelativeDate, getKstDday, isNewRelease, isSameDay } from './date'
 
 describe('isSameDay', () => {
   it('시각이 달라도 같은 날짜면 true', () => {
@@ -73,5 +73,29 @@ describe('getKstDday', () => {
   it('지난 날짜나 빈 값이면 null', () => {
     expect(getKstDday('2026-09-24', now)).toBeNull()
     expect(getKstDday(null, now)).toBeNull()
+  })
+
+  it('형식이 잘못된 날짜면 null', () => {
+    expect(getKstDday('not-a-date', now)).toBeNull()
+  })
+})
+
+describe('isNewRelease', () => {
+  const NOW = new Date('2026-12-31T03:00:00Z') // KST 12:00
+
+  it.each([
+    ['2026-12-31', true],
+    ['2026-12-24', true],
+    ['2026-12-23', false],
+    ['2027-01-01', false],
+    [null, false],
+  ])('isNewRelease(%s) → %s', (date, expected) => {
+    expect(isNewRelease(date, NOW)).toBe(expected)
+  })
+
+  it('KST 날짜 경계: UTC로는 전날이어도 KST 기준으로 계산', () => {
+    const lateUtc = new Date('2026-12-30T16:00:00Z') // KST 12-31 01:00
+    expect(isNewRelease('2026-12-24', lateUtc)).toBe(true)
+    expect(isNewRelease('2026-12-23', lateUtc)).toBe(false)
   })
 })

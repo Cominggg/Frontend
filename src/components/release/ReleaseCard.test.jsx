@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { isNewRelease } from '@/utils/date'
 import ReleaseCard from './ReleaseCard'
 
 function makeRelease(overrides = {}) {
@@ -57,26 +56,8 @@ describe('ReleaseCard', () => {
 })
 
 describe('ReleaseCard 메타·NEW', () => {
-  const NOW = new Date('2026-12-31T03:00:00Z') // KST 12:00
-
   it('유형 문구와 발매일을 한 줄로 표시', () => {
     renderCard({ release: makeRelease({ releaseDate: '2026-06-19' }) })
     expect(screen.getByText('앨범 · 2026.06.19')).toBeInTheDocument()
-  })
-
-  it.each([
-    ['2026-12-31', true],
-    ['2026-12-24', true],
-    ['2026-12-23', false],
-    ['2027-01-01', false],
-    [null, false],
-  ])('isNewRelease(%s) → %s', (date, expected) => {
-    expect(isNewRelease(date, NOW)).toBe(expected)
-  })
-
-  it('KST 날짜 경계: UTC로는 전날이어도 KST 기준으로 계산', () => {
-    const lateUtc = new Date('2026-12-30T16:00:00Z') // KST 12-31 01:00
-    expect(isNewRelease('2026-12-24', lateUtc)).toBe(true)
-    expect(isNewRelease('2026-12-23', lateUtc)).toBe(false)
   })
 })
