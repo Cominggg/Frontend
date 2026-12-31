@@ -148,7 +148,7 @@
 
 .match {
   background: none;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .resultSub {

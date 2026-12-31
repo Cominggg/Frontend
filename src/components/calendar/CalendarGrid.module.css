@@ -57,7 +57,7 @@
 }
 
 .cell:focus-visible {
-  outline: 2px solid var(--color-accent-focus-border);
+  outline: 2px solid var(--color-action-border);
   outline-offset: -2px;
 }
 
@@ -75,7 +75,7 @@
 }
 
 .cellSel {
-  background: var(--color-accent-dim) !important;
+  background: var(--color-action-dim) !important;
 }
 
 /* 날짜 숫자 색상 — sunday/saturday */

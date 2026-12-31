@@ -40,7 +40,7 @@
 }
 
 .box:focus-visible {
-  border-color: var(--color-accent);
+  border-color: var(--color-action);
 }
 
 .row {

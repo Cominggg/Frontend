@@ -26,15 +26,15 @@
   font-family: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-text);
   text-decoration: none;
   background: none;
   padding: 0.5rem 1.25rem;
   border-radius: var(--radius-full);
-  border: 1.5px solid var(--color-accent-border);
+  border: 1.5px solid var(--color-action-border);
   transition: background-color 0.15s;
 }
 
 .action:hover {
-  background: var(--color-accent-dim);
+  background: var(--color-action-dim);
 }

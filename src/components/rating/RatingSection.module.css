@@ -51,7 +51,7 @@
 .myScoreValue {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .error {

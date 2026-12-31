@@ -38,12 +38,12 @@
 }
 
 .postAuthorLabel {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-action);
+  color: var(--color-text);
 }
 
 .mention {
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: 700;
 }
 
@@ -85,7 +85,7 @@
 }
 
 .actionBtn:hover {
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .actionBtn svg path {
@@ -94,7 +94,7 @@
 }
 
 .actionBtn[aria-pressed='true'] {
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .actionBtn[aria-pressed='true'] svg path {

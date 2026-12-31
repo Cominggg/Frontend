@@ -74,7 +74,7 @@
 }
 
 .prose a {
-  color: var(--color-accent);
+  color: var(--color-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -90,6 +90,6 @@
 /* 치고 있는 '@검색어' — 태그 후보와 이어진 입력임을 알린다 */
 .prose :global(.mention-tag-query) {
   border-radius: var(--radius-xs);
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-action-dim);
+  color: var(--color-text);
 }

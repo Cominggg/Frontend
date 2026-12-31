@@ -40,8 +40,8 @@
 }
 
 .tab:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .tabActive {

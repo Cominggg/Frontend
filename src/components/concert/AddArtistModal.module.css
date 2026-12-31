@@ -108,7 +108,7 @@
 }
 
 .searchResultItem:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-action) 5%, var(--color-surface));
 }
 
 .searchResultName {
