@@ -67,14 +67,14 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
+  color: var(--color-on-action);
+  background-color: var(--color-action);
   border: 1.5px solid transparent;
   transition:
     background-color 0.15s ease,
     transform 0.12s ease,
     box-shadow 0.15s ease;
-  box-shadow: 0 2px 12px var(--color-accent-shadow);
+  box-shadow: 0 2px 12px var(--color-action-dim);
 
   /* 접근성: 포커스 링 */
   outline-offset: 3px;

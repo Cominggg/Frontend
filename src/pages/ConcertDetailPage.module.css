@@ -260,14 +260,14 @@
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+  color: var(--color-on-action);
+  background: var(--color-action);
   border: none;
   transition: background-color 0.15s, transform 0.15s;
 }
 
 .ticketBtn:hover {
-  background: var(--color-accent-dark);
+  background: var(--color-action-hover);
   transform: translateY(-1px);
 }
 

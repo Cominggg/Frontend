@@ -789,8 +789,8 @@
   padding: 0.6875rem 1rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+  color: var(--color-on-action);
+  background: var(--color-action);
   border: none;
   border-radius: var(--radius-lg);
   transition: opacity 0.15s;
@@ -866,7 +866,7 @@
 }
 
 .toggleOn {
-  background: var(--color-accent);
+  background: var(--color-action);
 }
 
 .toggleThumb {

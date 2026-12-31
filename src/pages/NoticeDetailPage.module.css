@@ -63,8 +63,8 @@
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+  color: var(--color-on-action);
+  background: var(--color-action);
   border-radius: var(--radius-xs);
   line-height: 1.4;
 }

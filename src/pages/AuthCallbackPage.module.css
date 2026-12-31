@@ -31,8 +31,8 @@
   padding: 10px 24px;
   border-radius: var(--radius-md);
   border: none;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  color: var(--color-on-action);
   cursor: pointer;
   font-size: 0.875rem;
 }
