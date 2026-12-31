@@ -44,14 +44,14 @@
 }
 
 .sortBtnActive {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
 }
 
 .sortBtnActive:hover {
-  color: var(--color-on-accent);
+  color: var(--color-on-action);
 }
 
 /* 행(PostListItem)은 구분선만 가지므로 목록이 표면을 맡는다 */

@@ -135,8 +135,8 @@
 
 .wrapper :global(.react-datepicker__day--selected),
 .wrapper :global(.react-datepicker__day--keyboard-selected) {
-  background: var(--color-accent) !important;
-  color: var(--color-on-accent) !important;
+  background: var(--color-action) !important;
+  color: var(--color-on-action) !important;
   font-weight: 600;
 }
 
@@ -204,7 +204,7 @@
 }
 
 .wrapper :global(.react-datepicker__time-list-item--selected) {
-  background: var(--color-accent) !important;
-  color: var(--color-on-accent) !important;
+  background: var(--color-action) !important;
+  color: var(--color-on-action) !important;
   font-weight: 600;
 }

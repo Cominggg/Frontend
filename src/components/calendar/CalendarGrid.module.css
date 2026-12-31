@@ -98,8 +98,8 @@
 }
 
 .numToday {
-  background: var(--color-accent);
-  color: var(--color-on-accent) !important;
+  background: var(--color-action);
+  color: var(--color-on-action) !important;
   font-weight: 700;
 }
 
