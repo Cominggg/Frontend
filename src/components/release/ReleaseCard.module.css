@@ -14,7 +14,7 @@
 .card:hover {
   transform: translateY(-4px);
   border-color: var(--color-action-border);
-  box-shadow: 0 8px 32px var(--color-action-dim);
+  box-shadow: var(--shadow-md);
 }
 
 /* 커버 — 카드 radius에 잘리지 않도록 안쪽에 띄우고 모서리는 4px (Spotify 디자인 가이드) */

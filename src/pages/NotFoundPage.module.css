@@ -74,7 +74,7 @@
     background-color 0.15s ease,
     transform 0.12s ease,
     box-shadow 0.15s ease;
-  box-shadow: 0 2px 12px var(--color-action-dim);
+  box-shadow: var(--shadow-sm);
 
   /* 접근성: 포커스 링 */
   outline-offset: 3px;
@@ -82,13 +82,13 @@
 
 .homeButton:hover {
   background-color: var(--color-action-hover);
-  box-shadow: 0 4px 20px var(--color-action-dim);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .homeButton:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px var(--color-action-dim);
+  box-shadow: var(--shadow-sm);
 }
 
 .homeButton:focus-visible {

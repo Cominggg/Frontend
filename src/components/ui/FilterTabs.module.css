@@ -49,7 +49,7 @@
   border-color: var(--color-action);
   color: var(--color-on-action);
   font-weight: 600;
-  box-shadow: 0 2px 8px var(--color-action-dim);
+  box-shadow: var(--shadow-sm);
 }
 
 .tabActive:hover {

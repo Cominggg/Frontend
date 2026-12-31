@@ -220,7 +220,7 @@
     bottom: calc(1rem + env(safe-area-inset-bottom));
     z-index: 20;
     align-self: auto;
-    box-shadow: 0 6px 18px var(--color-action-dim);
+    box-shadow: var(--shadow-md);
   }
 
   .filterTab {
