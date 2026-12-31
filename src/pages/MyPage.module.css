@@ -38,7 +38,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+  background: linear-gradient(135deg, var(--color-action), var(--color-action-hover));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,9 +121,9 @@
 }
 
 .tabActive {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-  font-weight: 600;
+  color: var(--color-text);
+  border-bottom-color: var(--color-action);
+  font-weight: 700;
 }
 
 /* ── 관심 아티스트 목록 ── */
@@ -313,7 +313,7 @@
 }
 
 .concertRow:hover {
-  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-action) 4%, var(--color-surface));
 }
 
 .concertRowLeft {
@@ -333,7 +333,7 @@
 .concertRowArtist {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .concertRowTitle {
@@ -388,16 +388,16 @@
 .emptyLink {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-accent);
-  text-decoration: none;
+  color: var(--color-text);
+  text-decoration: underline;
   padding: 0.5rem 1.25rem;
   border-radius: var(--radius-full);
-  border: 1.5px solid var(--color-accent-border);
+  border: 1.5px solid var(--color-action-border);
   transition: background-color 0.15s;
 }
 
 .emptyLink:hover {
-  background: var(--color-accent-dim);
+  background: var(--color-action-dim);
 }
 
 /* ── 내 문의 목록 ── */
@@ -432,7 +432,7 @@
 }
 
 .inquiryRowBtn:hover {
-  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-action) 4%, var(--color-surface));
 }
 
 .inquiryRowBtnStatic {
@@ -460,7 +460,7 @@
 .inquiryType {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .inquiryStatus {
@@ -477,8 +477,8 @@
 }
 
 .inquiryStatusIN_PROGRESS {
-  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
-  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-action) 15%, transparent);
+  color: var(--color-text);
 }
 
 .inquiryStatusRESOLVED {
@@ -616,7 +616,7 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+  background: linear-gradient(135deg, var(--color-action), var(--color-action-hover));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -707,7 +707,7 @@
 }
 
 .photoBtn:hover:not(:disabled) {
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 .photoBtn:disabled {
@@ -745,7 +745,7 @@
 }
 
 .modalInput:focus {
-  border-color: var(--color-accent-focus-border, var(--color-accent));
+  border-color: var(--color-action-border);
 }
 
 .modalCharCount {
@@ -930,7 +930,8 @@
 }
 
 .withdrawalLink {
-  color: var(--color-accent);
+  color: var(--color-text);
+  text-decoration: underline;
   font-weight: 600;
 }
 

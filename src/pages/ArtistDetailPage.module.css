@@ -238,14 +238,14 @@
   border-radius: var(--radius-full);
   font-size: 0.9375rem;
   font-weight: 600;
-  border: 1.5px solid var(--color-accent-border);
-  color: var(--color-accent);
+  border: 1.5px solid var(--color-action-border);
+  color: var(--color-text);
   background: transparent;
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .followBtn:hover {
-  background: var(--color-accent-dim);
+  background: var(--color-action-dim);
 }
 
 .followBtn.following {
@@ -290,8 +290,8 @@
   gap: 1rem;
   padding: 1rem 1.5rem;
   border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
-  border: 1.5px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+  background: color-mix(in srgb, var(--color-action) 8%, var(--color-surface));
+  border: 1.5px solid color-mix(in srgb, var(--color-action) 25%, transparent);
   margin-bottom: 2rem;
   overflow: hidden;
   text-decoration: none;
@@ -305,8 +305,8 @@
 }
 
 .ddayBanner:hover {
-  background: color-mix(in srgb, var(--color-accent) 13%, var(--color-surface));
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--color-action) 13%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-action) 40%, transparent);
 }
 
 .ddayContent {
@@ -319,7 +319,7 @@
 .ddayLabel {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .ddayInfo {
@@ -347,7 +347,7 @@
   flex-shrink: 0;
   font-size: 1.75rem;
   font-weight: 800;
-  color: var(--color-accent);
+  color: var(--color-text);
   letter-spacing: -0.04em;
 }
 
@@ -395,9 +395,9 @@
 }
 
 .linkBtn:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
+  background: var(--color-action-dim);
 }
 
 /* ── 디스코그래피 ── */
@@ -552,8 +552,8 @@
 }
 
 .releaseBadgeALBUM {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-action) 12%, transparent);
+  color: var(--color-text);
 }
 
 .releaseBadgeSINGLE {
@@ -610,9 +610,9 @@
 }
 
 .concertTabActive {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-  font-weight: 600;
+  color: var(--color-text);
+  border-bottom-color: var(--color-action);
+  font-weight: 700;
 }
 
 .concertTabCount {
@@ -630,8 +630,8 @@
 }
 
 .concertTabActive .concertTabCount {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-action-dim);
+  color: var(--color-text);
 }
 
 /* ── 공연 목록 ── */
@@ -670,7 +670,7 @@
 
 .inquiryBtn:hover {
   color: var(--color-text);
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 /* ── 반응형 ── */

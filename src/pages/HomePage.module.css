@@ -93,7 +93,7 @@
 }
 
 .sectionMore:hover {
-  color: var(--color-accent-light);
+  color: var(--color-action-hover);
 }
 
 /* 화면에는 "전체 보기"만 보이고, 검색엔진·스크린리더는 섹션명이 붙은 링크 텍스트로 읽게 한다 */
@@ -359,7 +359,7 @@
 }
 
 .timelineCtaRow:hover .timelineCtaText {
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 /* 타임라인 스켈레톤 */
@@ -493,7 +493,7 @@
 .upcomingDateMonth {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-text);
   letter-spacing: 0.04em;
   line-height: 1;
 }
@@ -547,8 +547,8 @@
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-action-dim);
+  color: var(--color-text);
 }
 
 .upcomingListDdaySoon {

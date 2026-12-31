@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, var(--color-accent) 0%, var(--color-accent-border) 100%);
+  background: linear-gradient(145deg, var(--color-action) 0%, var(--color-action-border) 100%);
   padding: 1.5rem;
 }
 
@@ -109,8 +109,8 @@
 .artistLink {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-accent);
-  text-decoration: none;
+  color: var(--color-text);
+  text-decoration: underline;
   letter-spacing: 0.02em;
   transition: opacity 0.15s;
 }
@@ -221,14 +221,14 @@
 }
 
 .calendarBtn:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-action);
+  color: var(--color-text);
 }
 
 .calendarBtnActive {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  color: var(--color-accent);
+  border-color: var(--color-action);
+  background: color-mix(in srgb, var(--color-action) 10%, transparent);
+  color: var(--color-text);
 }
 
 /* ── 예매처 ── */
@@ -294,7 +294,7 @@
 
 .inquiryBtn:hover {
   color: var(--color-text);
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 /* ── 하단 탭 ── */
@@ -327,8 +327,9 @@
 }
 
 .tabBtnActive {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+  border-bottom-color: var(--color-action);
+  font-weight: 700;
 }
 
 .tabPanel {
@@ -393,7 +394,7 @@
 }
 
 .setlistSource a:hover {
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 /* ── 반응형 ── */

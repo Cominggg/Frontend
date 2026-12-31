@@ -86,6 +86,7 @@
   font-size: 0.84375rem;
   color: var(--color-text-muted);
   cursor: pointer;
+  font-weight: 700;
 }
 
 .segmentItem:hover {
@@ -110,7 +111,7 @@
 
 .segmentItem:has(.segmentRadio:focus-visible),
 .segmentItemActive:has(.segmentRadio:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-action);
   outline-offset: 1px;
 }
 
@@ -217,7 +218,7 @@
 }
 
 .statusOver {
-  color: var(--color-accent);
+  color: var(--color-destructive);
   font-weight: 700;
 }
 
@@ -225,8 +226,8 @@
   margin: 0.875rem 0 0;
   padding: 0.5625rem 0.75rem;
   border-radius: var(--radius-md);
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-action-dim);
+  color: var(--color-text);
   font-size: 0.84375rem;
 }
 

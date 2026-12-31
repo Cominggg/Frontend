@@ -74,7 +74,7 @@
 
 .navBtn:hover {
   background: var(--color-surface-hover);
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 .todayBtn {
@@ -92,8 +92,8 @@
 }
 
 .todayBtn:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .monthTitle {

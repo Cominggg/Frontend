@@ -81,18 +81,18 @@
 }
 
 .homeButton:hover {
-  background-color: var(--color-accent-dark);
-  box-shadow: 0 4px 20px var(--color-accent-shadow);
+  background-color: var(--color-action-hover);
+  box-shadow: 0 4px 20px var(--color-action-dim);
   transform: translateY(-1px);
 }
 
 .homeButton:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px var(--color-accent-shadow);
+  box-shadow: 0 2px 8px var(--color-action-dim);
 }
 
 .homeButton:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-action);
 }
 
 /* ── 공연 목록 링크 ── */

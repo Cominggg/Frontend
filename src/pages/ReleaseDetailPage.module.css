@@ -295,7 +295,7 @@
 
 .trackItemHighlight {
   background: var(--color-surface-hover);
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }
 
