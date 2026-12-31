@@ -61,7 +61,7 @@ function ArtistRow({ artist, onUnfollow }) {
           <div className={styles.artistRowNameRow}>
             <span className={styles.artistRowName}><ArtistAliasName name={artist.name} koreanName={artist.koreanName} /></span>
             {artist.hasUpcomingConcert && (
-              <span className={styles.comingBadge}>COMING</span>
+              <span className={styles.comingBadge}>내한 예정</span>
             )}
           </div>
         </div>

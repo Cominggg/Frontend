@@ -78,7 +78,7 @@ function ArtistCard({ artist, priority = false }) {
             />
           )}
         </Link>
-        {hasUpcomingConcert && <span className={styles.comingBadge}>COMING</span>}
+        {hasUpcomingConcert && <span className={styles.comingBadge}>내한 예정</span>}
         {spotifyUrl && (
           <a
             href={spotifyUrl}

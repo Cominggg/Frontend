@@ -271,7 +271,7 @@ function ArtistDetailPage() {
 
           {/* 정보 */}
           <div className={styles.heroInfo}>
-            {hasUpcomingConcert && <span className={styles.comingBadge}>COMING</span>}
+            {hasUpcomingConcert && <span className={styles.comingBadge}>내한 예정</span>}
             <h1 className={styles.artistName}><ArtistAliasName name={name} koreanName={koreanName} /></h1>
 
             {followersCount > 0 && <p className={styles.followers}>팔로워 {formatFollowers(followersCount)}</p>}

@@ -49,6 +49,14 @@ beforeEach(() => {
 })
 
 describe('ArtistCard', () => {
+  it('내한 예정이면 "내한 예정" 문구를, 아니면 아무것도 표시하지 않는다', () => {
+    const { unmount } = renderCard({ artist: makeArtist({ hasUpcomingConcert: true }) })
+    expect(screen.getByText('내한 예정')).toBeInTheDocument()
+    unmount()
+    renderCard({ artist: makeArtist() })
+    expect(screen.queryByText('내한 예정')).not.toBeInTheDocument()
+  })
+
   it('640px Spotify 이미지면 320px 버전으로 렌더링', () => {
     const artist = makeArtist()
     renderCard({ artist })
