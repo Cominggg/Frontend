@@ -45,7 +45,7 @@
   overflow: hidden;
   font-size: 1.625rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-on-action);
   line-height: 1;
 }
 
@@ -633,7 +633,7 @@
 .modalAvatarInitial {
   font-size: 2rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-on-action);
   line-height: 1;
 }
 
@@ -884,6 +884,7 @@
 
 .toggleOn .toggleThumb {
   transform: translateX(18px);
+  background: var(--color-on-action);
 }
 
 /* ── 회원 탈퇴 ── */

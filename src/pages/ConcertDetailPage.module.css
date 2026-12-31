@@ -78,14 +78,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, var(--color-action) 0%, var(--color-action-border) 100%);
+  background: linear-gradient(145deg, var(--color-action) 0%, var(--color-action-hover) 100%);
   padding: 1.5rem;
 }
 
 .thumbnailArtistName {
   font-size: 1.25rem;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-on-action);
   text-align: center;
   line-height: 1.35;
   overflow-wrap: break-word;

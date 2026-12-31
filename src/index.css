@@ -107,6 +107,8 @@
   /* 포스터·무대 위 버튼 (테마와 무관) */
   --color-stage-action: #f5f5f7;
   --color-on-stage-action: #0f0f1a;
+  --color-stage-action-hover: #ffffff;
+  --color-on-stage: #ffffff;
   --color-stage-translucent: rgba(0, 0, 0, 0.45);
   --color-stage-translucent-border: rgba(255, 255, 255, 0.5);
 

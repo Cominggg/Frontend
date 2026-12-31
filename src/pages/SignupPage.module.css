@@ -98,7 +98,7 @@
 }
 
 .inputError {
-  border-color: var(--color-action) !important;
+  border-color: var(--color-destructive) !important;
 }
 
 .inputOk {

@@ -52,6 +52,7 @@
 
 .navLink.active {
   color: var(--color-text);
+  font-weight: 700;
   background-color: var(--color-action-dim);
 }
 
@@ -335,6 +336,7 @@
 
 .mobileNavLink.active {
   color: var(--color-text);
+  font-weight: 700;
 }
 
 /* 반응형 */

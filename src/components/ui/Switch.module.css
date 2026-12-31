@@ -30,7 +30,7 @@
 
 .switch[aria-checked='true'] .thumb {
   transform: translateX(16px);
-  background-color: var(--color-on-accent);
+  background-color: var(--color-on-action);
 }
 
 .sm {
