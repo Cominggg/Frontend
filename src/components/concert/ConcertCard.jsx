@@ -6,7 +6,7 @@ import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import PosterImage from '@/components/ui/PosterImage'
 import StarRating from '@/components/ui/StarRating'
 import { ROUTES } from '@/constants/routes'
-import { formatDate, getKstDday } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { getArtistColor } from '@/utils/artistColor'
 import { toKopisHttpsUrl } from '@/utils/kopis'
 import styles from './ConcertCard.module.css'
@@ -20,11 +20,6 @@ function ConcertCard({ concert, priority = false, dimEnded = true }) {
   const primaryArtistName = artists[0]?.name ?? ''
   const artistDisplayName = artists.map((a) => a.name).join(' · ')
   const [colorFrom, colorTo] = getArtistColor(primaryArtistName)
-
-  // 취소 공연은 티켓팅 D-n을 그리지 않는다
-  const ticketDday = status === 'CANCELLED' ? null : getKstDday(ticketOpenAt)
-  // 티켓팅 D-n 주황은 3일 이내(D-DAY 포함)만, 나머지는 회색
-  const ticketNear = ticketDday === 'D-DAY' || Number(ticketDday?.slice(2)) <= 3
 
   const dateRange = endDate && endDate !== startDate
     ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
@@ -57,14 +52,6 @@ function ConcertCard({ concert, priority = false, dimEnded = true }) {
         <div className={styles.badgeWrap}>
           <ConcertStatusText status={status} startDate={startDate} ticketOpenAt={ticketOpenAt} onStage />
         </div>
-        {ticketDday && (
-          <div className={`${styles.ticketBadge} ${ticketNear ? '' : styles.ticketFar}`}>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z" />
-            </svg>
-            티켓팅 {ticketDday}
-          </div>
-        )}
       </div>
 
       <div className={styles.info}>

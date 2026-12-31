@@ -91,7 +91,7 @@ describe('ConcertCard', () => {
 
     it('티켓 오픈 전이면 "공연까지 D-n" 대신 "티켓 오픈 M.DD (요일) HH:MM"', () => {
       renderCard({ concert: makeConcert({ ticketOpenAt: '2026-09-22T20:00:00' }) })
-      expect(screen.getByText(/티켓팅 D-2/)).toBeInTheDocument()
+      expect(screen.queryByText(/티켓팅/)).not.toBeInTheDocument()
       expect(screen.getByText('티켓 오픈 9.22 (화) 20:00')).toBeInTheDocument()
       expect(screen.queryByText(/공연까지/)).not.toBeInTheDocument()
     })
@@ -101,30 +101,15 @@ describe('ConcertCard', () => {
       expect(screen.getByText('공연까지 D-6')).toBeInTheDocument()
     })
 
-    it('티켓팅 D-n은 3일 이내만 주황, 4일 이상은 회색', () => {
-      const { unmount } = renderCard({ concert: makeConcert({ ticketOpenAt: '2026-09-23T20:00:00' }) })
-      expect(screen.getByText(/티켓팅 D-3/).className).not.toMatch(/ticketFar/)
-      unmount()
-      renderCard({ concert: makeConcert({ ticketOpenAt: '2026-09-24T20:00:00' }) })
-      expect(screen.getByText(/티켓팅 D-4/).className).toMatch(/ticketFar/)
-    })
-
     it('티켓 오픈 전 취소 공연은 티켓팅 D-n 대신 "공연 취소"', () => {
       renderCard({ concert: makeConcert({ status: 'CANCELLED', ticketOpenAt: '2026-09-22T20:00:00' }) })
       expect(screen.getByText('공연 취소')).toBeInTheDocument()
       expect(screen.queryByText(/티켓팅/)).not.toBeInTheDocument()
     })
 
-    it('공연 중이면 티켓팅 D-n이 있어도 "공연 중"을 그린다', () => {
+    it('공연 중이면 "공연 중"을 그린다', () => {
       renderCard({ concert: makeConcert({ status: 'ONGOING', ticketOpenAt: '2026-09-22T20:00:00' }) })
       expect(screen.getByText('공연 중')).toBeInTheDocument()
-      expect(screen.getByText(/티켓팅 D-2/)).toBeInTheDocument()
-    })
-
-    it('티켓팅 D-n은 KST 날짜 기준', () => {
-      vi.setSystemTime(new Date('2026-09-21T15:30:00Z')) // 2026-09-22 00:30 KST
-      renderCard({ concert: makeConcert({ ticketOpenAt: '2026-09-22T20:00:00' }) })
-      expect(screen.getByText(/티켓팅 D-DAY/)).toBeInTheDocument()
     })
 
     it('취소 공연은 "공연 취소" + 공연명 취소선', () => {
