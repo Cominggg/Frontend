@@ -8,6 +8,8 @@
 
 .onStage {
   display: inline-block;
+  max-width: 100%;
+  white-space: normal; /* 좁은 카드(모바일 2열)에서 잘리지 않고 줄바꿈 */
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-xs);
   background: var(--color-stage-translucent);

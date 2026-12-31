@@ -124,25 +124,26 @@
   border-radius: var(--radius-full);
   font-size: 0.8125rem;
   font-weight: 600;
-  border: 1.5px solid var(--color-action-border);
-  color: var(--color-text);
-  background: transparent;
+  border: 1.5px solid var(--color-action);
+  color: var(--color-on-action);
+  background: var(--color-action);
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
   width: 100%;
   max-width: 110px;
 }
 
 .followBtn:hover {
-  background: var(--color-action-dim);
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }
 
 .followBtn.following {
-  background: var(--color-action);
-  color: var(--color-on-action);
-  border-color: var(--color-action);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
+  background: transparent;
 }
 
 .followBtn.following:hover {
-  background: var(--color-action-hover);
-  border-color: var(--color-action-hover);
+  background: var(--color-action-dim);
+  border-color: var(--color-action-border);
 }
