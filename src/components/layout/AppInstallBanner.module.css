@@ -47,8 +47,8 @@
   height: 32px;
   padding: 0 1rem;
   border-radius: var(--radius-full);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;

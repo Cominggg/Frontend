@@ -136,12 +136,12 @@
 }
 
 .followBtn.following {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action);
 }
 
 .followBtn.following:hover {
-  background: var(--color-accent-dark);
-  border-color: var(--color-accent-dark);
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }

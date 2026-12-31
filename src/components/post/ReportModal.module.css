@@ -143,9 +143,9 @@
   border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-weight: 600;
-  background: var(--color-accent);
+  background: var(--color-action);
   border: none;
-  color: var(--color-on-accent);
+  color: var(--color-on-action);
   transition: opacity 0.15s;
 }
 
