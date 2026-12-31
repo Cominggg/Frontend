@@ -19,8 +19,8 @@
 }
 
 .trigger:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .chevron {
@@ -71,6 +71,6 @@
 }
 
 .optionActive {
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: 700;
 }

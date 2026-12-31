@@ -5,8 +5,8 @@
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 50%;
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 700;
   line-height: 1;
   user-select: none;

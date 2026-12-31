@@ -18,18 +18,18 @@
 }
 
 .toggle:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .toggleActive {
-  background: var(--color-accent-dim);
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  background: var(--color-action-dim);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .toggleActive:hover {
-  background: var(--color-accent-hover-bg);
-  border-color: var(--color-accent-hover-border);
+  background: var(--color-action-dim);
+  border-color: var(--color-action-border);
 }

@@ -93,7 +93,7 @@
 
 .input:focus {
   outline: none;
-  border-color: var(--color-accent-light);
+  border-color: var(--color-action);
 }
 
 .input::placeholder {
@@ -118,7 +118,7 @@
 
 .textarea:focus {
   outline: none;
-  border-color: var(--color-accent-light);
+  border-color: var(--color-action);
 }
 
 .textarea::placeholder {
@@ -144,8 +144,8 @@
 .submitBtn {
   width: 100%;
   padding: 0.75rem 1rem;
-  background-color: var(--color-accent-light);
-  color: var(--color-on-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   font-size: 0.9375rem;
   font-weight: 600;
   border: none;
@@ -181,7 +181,7 @@
   width: 32px;
   height: 32px;
   border: 3px solid var(--color-border);
-  border-top-color: var(--color-accent-light);
+  border-top-color: var(--color-action);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -231,7 +231,7 @@
 }
 
 .successIcon {
-  color: var(--color-accent-light);
+  color: var(--color-text);
 }
 
 .successTitle {
@@ -251,8 +251,8 @@
 .confirmBtn {
   margin-top: 0.5rem;
   padding: 0.625rem 2rem;
-  background-color: var(--color-accent-light);
-  color: var(--color-on-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   font-size: 0.9375rem;
   font-weight: 600;
   border: none;
@@ -273,8 +273,8 @@
 .myInquiryLink {
   padding: 0.625rem 1.25rem;
   border-radius: var(--radius-lg);
-  border: 1.5px solid var(--color-accent-border);
-  color: var(--color-accent);
+  border: 1.5px solid var(--color-action-border);
+  color: var(--color-text);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
@@ -282,7 +282,7 @@
 }
 
 .myInquiryLink:hover {
-  background: var(--color-accent-dim);
+  background: var(--color-action-dim);
 }
 
 .checkNote {

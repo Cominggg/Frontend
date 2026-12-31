@@ -38,7 +38,7 @@ function StarRating({
   value = 0,
   onChange,
   size = 20,
-  color = 'var(--color-accent)',
+  color = 'var(--color-action)',
   emptyColor = 'var(--color-border)',
   ariaLabel = '별점',
 }) {

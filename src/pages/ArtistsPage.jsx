@@ -212,7 +212,7 @@ function ArtistsPage() {
             ariaLabel="아티스트 필터"
             options={[
               { value: false, label: '전체' },
-              { value: true, label: 'COMING' },
+              { value: true, label: '내한 예정' },
             ]}
             value={isComing}
             onChange={handleIsComingChange}

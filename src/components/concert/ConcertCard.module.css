@@ -11,10 +11,19 @@
   min-width: 0;
 }
 
+/* 지난 공연: 포스터·제목만 옅게. 제목은 4.5:1 대비가 남도록 0.6 */
+.ended .posterWrap {
+  opacity: 0.5;
+}
+
+.ended .title {
+  opacity: 0.6;
+}
+
 .card:hover {
   transform: translateY(-4px);
-  border-color: var(--color-accent-border);
-  box-shadow: 0 8px 32px var(--color-accent-shadow);
+  border-color: var(--color-action-border);
+  box-shadow: var(--shadow-md);
 }
 
 /* 포스터 */
@@ -81,9 +90,14 @@
   position: absolute;
   top: 10px;
   left: 10px;
+  right: 10px;
 }
 
 /* 정보 */
+.cancelled {
+  text-decoration: line-through;
+}
+
 .info {
   display: flex;
   flex-direction: column;
@@ -95,7 +109,7 @@
   margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-accent-light);
+  color: var(--color-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -145,21 +159,4 @@
 .ratingEmpty {
   color: var(--color-text-muted);
   opacity: 0.7;
-}
-
-.ticketBadge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-xs);
-  background: rgba(234, 88, 12, 0.88);
-  color: var(--color-on-accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  backdrop-filter: blur(2px);
 }

@@ -51,8 +51,9 @@
 }
 
 .navLink.active {
-  color: var(--color-accent);
-  background-color: var(--color-accent-dim);
+  color: var(--color-text);
+  font-weight: 700;
+  background-color: var(--color-action-dim);
 }
 
 /* 액션 영역 — 다크 모드·로그인·계정 버튼은 같은 높이의 알약/원형으로 맞춘다 */
@@ -80,7 +81,7 @@
 .themeBtn:hover {
   color: var(--color-text);
   background-color: var(--color-surface-hover);
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 .loginBtn {
@@ -88,16 +89,16 @@
   padding: 0 1rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
-  border: 1px solid var(--color-accent-border);
+  color: var(--color-text);
+  background: var(--color-action-dim);
+  border: 1px solid var(--color-action-border);
   border-radius: var(--radius-full);
   transition: background-color 0.15s, border-color 0.15s;
 }
 
 .loginBtn:hover {
-  background-color: var(--color-accent-hover-bg);
-  border-color: var(--color-accent-hover-border);
+  background-color: var(--color-action-dim);
+  border-color: var(--color-action-border);
 }
 
 .avatarWrapper {
@@ -119,7 +120,7 @@
 }
 
 .avatarBtn:hover {
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
   background-color: var(--color-surface-hover);
 }
 
@@ -238,8 +239,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -264,8 +265,8 @@
   padding: 0.75rem 1rem;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
+  color: var(--color-on-action);
+  background-color: var(--color-action);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   text-align: center;
@@ -334,7 +335,8 @@
 }
 
 .mobileNavLink.active {
-  color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 /* 반응형 */

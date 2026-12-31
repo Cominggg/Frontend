@@ -40,20 +40,20 @@
 }
 
 .tab:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .tabActive {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
-  box-shadow: 0 2px 8px var(--color-accent-shadow);
+  box-shadow: var(--shadow-sm);
 }
 
 .tabActive:hover {
-  color: var(--color-on-accent);
+  color: var(--color-on-action);
 }
 
 @media (max-width: 767px) {

@@ -74,8 +74,8 @@
 }
 
 .searchInput:focus-visible {
-  border-color: var(--color-accent);
-  outline: 2px solid var(--color-accent);
+  border-color: var(--color-action);
+  outline: 2px solid var(--color-action);
   outline-offset: 2px;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .filterTab:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }
 
@@ -158,7 +158,7 @@
 .filterTabPopular {
   order: 1;
   margin-left: auto;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .filterTabIcon {
@@ -172,8 +172,8 @@
 }
 
 .filterTabPopular.filterTabActive {
-  border-bottom-color: var(--color-accent);
-  color: var(--color-accent);
+  border-bottom-color: var(--color-action);
+  color: var(--color-text);
 }
 
 /* ── 목록: 표면 하나 안에 행을 구분선으로 나눈다 ── */
@@ -220,7 +220,7 @@
     bottom: calc(1rem + env(safe-area-inset-bottom));
     z-index: 20;
     align-self: auto;
-    box-shadow: 0 6px 18px var(--color-accent-shadow);
+    box-shadow: var(--shadow-md);
   }
 
   .filterTab {

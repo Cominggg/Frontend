@@ -33,6 +33,6 @@
 }
 
 .btnActive {
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  background: var(--color-action-dim);
+  color: var(--color-text);
 }

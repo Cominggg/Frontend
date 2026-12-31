@@ -26,7 +26,7 @@
 }
 
 .wrapper :global(.react-datepicker__input-container input:focus) {
-  border-color: var(--color-accent);
+  border-color: var(--color-action);
 }
 
 .wrapper :global(.react-datepicker__input-container input::placeholder) {
@@ -103,7 +103,7 @@
 }
 
 .wrapper :global(.react-datepicker__navigation:hover .react-datepicker__navigation-icon::before) {
-  border-color: var(--color-accent);
+  border-color: var(--color-action);
 }
 
 /* 요일 헤더 */
@@ -129,24 +129,24 @@
 }
 
 .wrapper :global(.react-datepicker__day:hover:not(.react-datepicker__day--disabled)) {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-action) 12%, transparent);
+  color: var(--color-text);
 }
 
 .wrapper :global(.react-datepicker__day--selected),
 .wrapper :global(.react-datepicker__day--keyboard-selected) {
-  background: var(--color-accent) !important;
-  color: var(--color-on-accent) !important;
+  background: var(--color-action) !important;
+  color: var(--color-on-action) !important;
   font-weight: 600;
 }
 
 .wrapper :global(.react-datepicker__day--today) {
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .wrapper :global(.react-datepicker__day--today.react-datepicker__day--selected) {
-  color: var(--color-on-accent);
+  color: var(--color-on-action);
 }
 
 .wrapper :global(.react-datepicker__day--outside-month) {
@@ -199,12 +199,12 @@
 }
 
 .wrapper :global(.react-datepicker__time-list-item:hover) {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent) !important;
-  color: var(--color-accent) !important;
+  background: color-mix(in srgb, var(--color-action) 12%, transparent) !important;
+  color: var(--color-text) !important;
 }
 
 .wrapper :global(.react-datepicker__time-list-item--selected) {
-  background: var(--color-accent) !important;
-  color: var(--color-on-accent) !important;
+  background: var(--color-action) !important;
+  color: var(--color-on-action) !important;
   font-weight: 600;
 }

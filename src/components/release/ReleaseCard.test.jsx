@@ -54,3 +54,10 @@ describe('ReleaseCard', () => {
     expect(screen.queryByRole('img', { name: release.title })).not.toBeInTheDocument()
   })
 })
+
+describe('ReleaseCard 메타·NEW', () => {
+  it('유형 문구와 발매일을 한 줄로 표시', () => {
+    renderCard({ release: makeRelease({ releaseDate: '2026-06-19' }) })
+    expect(screen.getByText('앨범 · 2026.06.19')).toBeInTheDocument()
+  })
+})

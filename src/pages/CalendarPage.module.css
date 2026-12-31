@@ -35,14 +35,14 @@
 }
 
 .toggleBtnActive {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
 }
 
 .toggleBtnActive:hover {
-  color: var(--color-on-accent);
+  color: var(--color-on-action);
 }
 
 /* ── 월 네비게이션 ── */
@@ -74,7 +74,7 @@
 
 .navBtn:hover {
   background: var(--color-surface-hover);
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 .todayBtn {
@@ -92,8 +92,8 @@
 }
 
 .todayBtn:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .monthTitle {

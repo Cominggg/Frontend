@@ -221,4 +221,19 @@ describe('DayConcertList', () => {
       expect(onCalendarToggle).toHaveBeenCalledWith(concert)
     })
   })
+
+  describe('공연 상태 문구', () => {
+    it('진행 중은 "공연 중", 취소는 "공연 취소" + 제목 취소선', () => {
+      renderList({ events: [makeConcert({ status: 'ONGOING' }), makeConcert({ concertId: 2, status: 'CANCELLED', title: '취소된 공연' })] })
+      expect(screen.getByText('공연 중')).toBeInTheDocument()
+      expect(screen.getByText('공연 취소')).toBeInTheDocument()
+      expect(screen.getByText('취소된 공연').className).toMatch(/cancelled/)
+    })
+
+    it('종료 공연은 문구 없이 항목을 흐린다', () => {
+      renderList({ events: [makeConcert({ status: 'ENDED' })] })
+      expect(screen.getByRole('link').className).toMatch(/ended/)
+      expect(screen.queryByText(/공연/)).not.toBeInTheDocument()
+    })
+  })
 })

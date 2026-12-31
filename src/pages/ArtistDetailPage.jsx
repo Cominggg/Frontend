@@ -18,6 +18,7 @@ import usePageMeta from '@/hooks/usePageMeta'
 import { getArtist, getArtistConcerts, getArtistReleases, followArtist, unfollowArtist } from '@/services/artistApi'
 import useAuthStore from '@/stores/authStore'
 import useLoginModalStore from '@/stores/loginModalStore'
+import { RELEASE_TYPE_LABEL } from '@/constants/release'
 import { ROUTES } from '@/constants/routes'
 import { getArtistColor } from '@/utils/artistColor'
 import { formatDate } from '@/utils/date'
@@ -271,7 +272,7 @@ function ArtistDetailPage() {
 
           {/* 정보 */}
           <div className={styles.heroInfo}>
-            {hasUpcomingConcert && <span className={styles.comingBadge}>COMING</span>}
+            {hasUpcomingConcert && <span className={styles.comingBadge}>내한 예정</span>}
             <h1 className={styles.artistName}><ArtistAliasName name={name} koreanName={koreanName} /></h1>
 
             {followersCount > 0 && <p className={styles.followers}>팔로워 {formatFollowers(followersCount)}</p>}
@@ -406,11 +407,11 @@ function ArtistDetailPage() {
                           aria-expanded={hasTracks ? isOpen : undefined}
                           disabled={!hasTracks}
                         >
-                          <span className={`${styles.releaseBadge} ${styles[`releaseBadge${rel.type.toUpperCase()}`] || ''}`}>
-                            {rel.type}
+                          <span className={styles.releaseType}>
+                            {RELEASE_TYPE_LABEL[rel.type] ?? rel.type}
                           </span>
                           <span className={styles.releaseTitle}>{rel.title}</span>
-                          <span className={styles.releaseDate}>{rel.releaseDate}</span>
+                          <span className={styles.releaseDate}>{formatDate(rel.releaseDate)}</span>
                           {hasTracks && (
                             <svg
                               className={`${styles.releaseChevron} ${isOpen ? styles.releaseChevronOpen : ''}`}
@@ -502,7 +503,7 @@ function ArtistDetailPage() {
             <>
               <div className={styles.concertList}>
                 {concerts.map((concert) => (
-                  <ArtistConcertItem key={concert.id} concert={concert} />
+                  <ArtistConcertItem key={concert.id} concert={concert} dimEnded={concertTab !== 'past'} />
                 ))}
               </div>
               {concertTotalPages > 1 && (

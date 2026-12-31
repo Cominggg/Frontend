@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
-import Badge from '@/components/ui/Badge'
+import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import PosterImage from '@/components/ui/PosterImage'
 import StarRating from '@/components/ui/StarRating'
 import { ROUTES } from '@/constants/routes'
@@ -11,21 +11,9 @@ import { getArtistColor } from '@/utils/artistColor'
 import { toKopisHttpsUrl } from '@/utils/kopis'
 import styles from './ConcertCard.module.css'
 
-function getTicketDday(ticketOpenAt) {
-  if (!ticketOpenAt) return null
-  const [datePart] = ticketOpenAt.split('T')
-  const [y, m, d] = datePart.split('-').map(Number)
-  const target = new Date(y, m - 1, d)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24))
-  if (diff < 0) return null
-  if (diff === 0) return 'D-DAY'
-  return `D-${diff}`
-}
-
 // priority: 첫 화면에 바로 보이는 카드(LCP 후보)는 지연 로드하지 않고 먼저 받는다
-function ConcertCard({ concert, priority = false }) {
+// dimEnded: 목록 전체가 종료 공연이면(지난 공연 필터) 흐림이 구분을 주지 않으므로 끈다
+function ConcertCard({ concert, priority = false, dimEnded = true }) {
   const { id, posterUrl, artists = [], title, startDate, endDate, venue, status, ticketOpenAt, averageRating } = concert
   const [imgFailed, setImgFailed] = useState(false)
   const showPlaceholder = !posterUrl || imgFailed
@@ -33,14 +21,15 @@ function ConcertCard({ concert, priority = false }) {
   const artistDisplayName = artists.map((a) => a.name).join(' · ')
   const [colorFrom, colorTo] = getArtistColor(primaryArtistName)
 
-  const ticketDday = getTicketDday(ticketOpenAt)
-
   const dateRange = endDate && endDate !== startDate
     ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
     : formatDate(startDate)
 
   return (
-    <Link to={ROUTES.CONCERT_DETAIL(id)} className={styles.card}>
+    <Link
+      to={ROUTES.CONCERT_DETAIL(id)}
+      className={`${styles.card} ${dimEnded && status === 'ENDED' ? styles.ended : ''}`}
+    >
       <div className={styles.posterWrap}>
         {showPlaceholder ? (
           <div
@@ -61,16 +50,8 @@ function ConcertCard({ concert, priority = false }) {
           />
         )}
         <div className={styles.badgeWrap}>
-          <Badge status={status} />
+          <ConcertStatusText status={status} startDate={startDate} ticketOpenAt={ticketOpenAt} onStage />
         </div>
-        {ticketDday && (
-          <div className={styles.ticketBadge}>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z" />
-            </svg>
-            티켓팅 {ticketDday}
-          </div>
-        )}
       </div>
 
       <div className={styles.info}>
@@ -82,7 +63,7 @@ function ConcertCard({ concert, priority = false }) {
             </span>
           ))}
         </p>
-        <h3 className={styles.title}>{title}</h3>
+        <h3 className={`${styles.title} ${status === 'CANCELLED' ? styles.cancelled : ''}`}>{title}</h3>
         <div className={styles.meta}>
           <span className={styles.metaIcon}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

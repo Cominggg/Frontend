@@ -9,6 +9,7 @@ import EmptyState from '@/components/ui/EmptyState'
 import SpotifyIcon from '@/components/ui/SpotifyIcon'
 import usePageMeta from '@/hooks/usePageMeta'
 import { getRelease } from '@/services/releaseApi'
+import { RELEASE_TYPE_LABEL } from '@/constants/release'
 import { ROUTES } from '@/constants/routes'
 import { getArtistColor } from '@/utils/artistColor'
 import { formatDate } from '@/utils/date'
@@ -19,11 +20,6 @@ import styles from './ReleaseDetailPage.module.css'
 function fmtMs(ms) {
   const s = Math.round(ms / 1000)
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-}
-
-const RELEASE_TYPE_COLOR = {
-  Album: 'var(--color-accent)',
-  Single: 'var(--color-badge-single)',
 }
 
 const TRACK_HIGHLIGHT_DURATION_MS = 2000
@@ -132,7 +128,6 @@ function ReleaseDetailPage() {
   const { artistName, artistKoreanName, artistId, title, type, releaseDate, coverUrl, tracks, totalTracks, spotifyId, averageRating, ratingCount } = release
   const showCoverPlaceholder = !coverUrl || coverFailed
   const [accentFrom, accentTo] = getArtistColor(artistName)
-  const badgeColor = RELEASE_TYPE_COLOR[type] ?? 'var(--color-text-muted)'
   const isMultiDisc = tracks?.some((t) => t.discNumber != null && t.discNumber > 1)
   const spotifyUrl = getSpotifyAlbumUrl(spotifyId)
 
@@ -173,12 +168,7 @@ function ReleaseDetailPage() {
               </Link>
               <h1 className={styles.heroTitle}>{title}</h1>
               <div className={styles.heroMeta}>
-                <span
-                  className={styles.typeBadge}
-                  style={{ backgroundColor: badgeColor }}
-                >
-                  {type}
-                </span>
+                <span>{RELEASE_TYPE_LABEL[type] ?? type}</span>
                 <span>{formatDate(releaseDate)}</span>
                 {totalTracks != null && (
                   <span>{totalTracks}곡</span>

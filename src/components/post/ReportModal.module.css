@@ -65,14 +65,14 @@
 }
 
 .reasonBtn:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .reasonBtnActive {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  color: var(--color-accent);
+  border-color: var(--color-action);
+  background: color-mix(in srgb, var(--color-action) 10%, transparent);
+  color: var(--color-text);
   font-weight: 600;
 }
 
@@ -103,7 +103,7 @@
   transition: border-color 0.15s;
 }
 
-.detailInput:focus { border-color: var(--color-accent); }
+.detailInput:focus { border-color: var(--color-action); }
 
 .errorMsg {
   margin: 0;
@@ -136,16 +136,16 @@
   transition: border-color 0.15s, color 0.15s;
 }
 
-.btnSecondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.btnSecondary:hover { border-color: var(--color-action); color: var(--color-action); }
 
 .btnPrimary {
   padding: 0.5625rem 1.25rem;
   border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-weight: 600;
-  background: var(--color-accent);
+  background: var(--color-action);
   border: none;
-  color: var(--color-on-accent);
+  color: var(--color-on-action);
   transition: opacity 0.15s;
 }
 

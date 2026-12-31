@@ -43,13 +43,13 @@
 }
 
 .optionChecked {
-  border-color: var(--color-accent);
-  background: var(--color-accent-dim);
+  border-color: var(--color-action);
+  background: var(--color-action-dim);
 }
 
 .radio {
   margin: 0;
-  accent-color: var(--color-accent);
+  accent-color: var(--color-action);
 }
 
 .poster {

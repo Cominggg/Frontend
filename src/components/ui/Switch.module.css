@@ -14,8 +14,8 @@
 }
 
 .switch[aria-checked='true'] {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  background-color: var(--color-action);
+  border-color: var(--color-action);
 }
 
 .thumb {
@@ -30,7 +30,7 @@
 
 .switch[aria-checked='true'] .thumb {
   transform: translateX(16px);
-  background-color: var(--color-on-accent);
+  background-color: var(--color-on-action);
 }
 
 .sm {

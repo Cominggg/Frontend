@@ -33,8 +33,8 @@
 }
 
 .pageBtn:hover:not(:disabled):not(.pageBtnActive) {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .pageBtn:disabled {
@@ -43,9 +43,9 @@
 }
 
 .pageBtnActive {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
 }
 
@@ -69,7 +69,7 @@
 
 .jumpInput:focus {
   outline: none;
-  border-color: var(--color-accent-border);
+  border-color: var(--color-action-border);
 }
 
 .jumpTotal {
@@ -90,8 +90,8 @@
 }
 
 .jumpBtn:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 @media (max-width: 767px) {

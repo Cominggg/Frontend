@@ -135,14 +135,16 @@ li:last-child .item {
   flex-shrink: 0;
 }
 
-.badge {
-  display: inline-block;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-  border: 1.5px solid;
-  white-space: nowrap;
+.ended .poster {
+  opacity: 0.5;
+}
+
+.ended .concertTitle {
+  opacity: 0.6;
+}
+
+.cancelled {
+  text-decoration: line-through;
 }
 
 .ticketingBadge {
@@ -173,8 +175,8 @@ li:last-child .item {
 }
 
 .calBtn:hover {
-  border-color: var(--color-accent-border);
-  color: var(--color-accent);
+  border-color: var(--color-action-border);
+  color: var(--color-text);
 }
 
 .calBtnAdded {

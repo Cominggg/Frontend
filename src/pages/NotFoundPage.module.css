@@ -67,32 +67,32 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
-  color: var(--color-on-accent);
-  background-color: var(--color-accent);
+  color: var(--color-on-action);
+  background-color: var(--color-action);
   border: 1.5px solid transparent;
   transition:
     background-color 0.15s ease,
     transform 0.12s ease,
     box-shadow 0.15s ease;
-  box-shadow: 0 2px 12px var(--color-accent-shadow);
+  box-shadow: var(--shadow-sm);
 
   /* 접근성: 포커스 링 */
   outline-offset: 3px;
 }
 
 .homeButton:hover {
-  background-color: var(--color-accent-dark);
-  box-shadow: 0 4px 20px var(--color-accent-shadow);
+  background-color: var(--color-action-hover);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .homeButton:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px var(--color-accent-shadow);
+  box-shadow: var(--shadow-sm);
 }
 
 .homeButton:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-action);
 }
 
 /* ── 공연 목록 링크 ── */

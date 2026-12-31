@@ -17,14 +17,15 @@
   --calendar-saturday: #3b82f6;
 
   /* 티켓팅 상태 색상 */
-  --ticketing-upcoming: #ea580c;
+  --ticketing-upcoming: #c2410c;
+  --ticketing-stage-bg: rgba(194, 65, 12, 0.88); /* 포스터 위 티켓 오픈 문구 바탕 (테마 무관) */
   --ticketing-available: #10b981;
   --ticketing-available-hover: #059669;
 
   /* 티켓팅 임박도 레일 그라데이션 (가까운 일정 → 먼 일정) — 주황 계열 스케일.
      레일 선처럼 배경 위에 "칠해지는" 용도라 far로 갈수록 밝게(옅게) 만들어도
      무방하다. */
-  --ticketing-rail-near: var(--ticketing-upcoming);
+  --ticketing-rail-near: #ea580c;
   --ticketing-rail-mid: #fb923c;
   --ticketing-rail-far: #fed7aa;
 
@@ -78,7 +79,7 @@
   /* 색상 — 라이트 */
   --color-bg: #fafafa;
   --color-surface: #ffffff;
-  --color-surface-hover: #fef2f4;
+  --color-surface-hover: #f5f5f5;
   --color-surface-raised: #f3f2f3;
   --color-border: #e5e5e5;
   --color-accent: #e11d48;
@@ -97,9 +98,20 @@
   --color-accent-hover-border: rgba(225, 29, 72, 0.5);
   --color-accent-dark: #c51843;
 
-  /* 릴리즈 배지 */
-  --color-badge-single: #0369a1;
-  --color-badge-ep: #0f766e;
+  /* 행동색(잉크) — 주요 버튼·선택 상태. 강조색(분홍)은 어드민 전용 */
+  --color-action: #0f0f1a;
+  --color-on-action: #ffffff;
+  --color-action-hover: #2b2b36;
+  --color-action-dim: rgba(15, 15, 26, 0.08);
+  --color-action-border: rgba(15, 15, 26, 0.25);
+
+  /* 포스터·무대 위 버튼 (테마와 무관) */
+  --color-stage-action: #f5f5f7;
+  --color-on-stage-action: #0f0f1a;
+  --color-stage-action-hover: #ffffff;
+  --color-on-stage: #ffffff;
+  --color-stage-translucent: rgba(0, 0, 0, 0.45);
+  --color-stage-translucent-border: rgba(255, 255, 255, 0.5);
 
   /* 강조색 위 텍스트 (버튼·배지 등 어두운 배경 위) */
   --color-on-accent: #ffffff;
@@ -149,6 +161,11 @@
   --_dk-color-accent-hover-bg: rgba(225, 29, 72, 0.18);
   --_dk-color-accent-hover-border: rgba(225, 29, 72, 0.6);
   --_dk-color-accent-dark: #e11d48;
+  --_dk-color-action: #f5f5f7;
+  --_dk-color-on-action: #0f0f1a;
+  --_dk-color-action-hover: #ffffff;
+  --_dk-color-action-dim: rgba(245, 245, 247, 0.12);
+  --_dk-color-action-border: rgba(245, 245, 247, 0.35);
   --_dk-color-overlay-btn-bg: rgba(255, 255, 255, 0.12);
   --_dk-color-overlay-btn-bg-hover: rgba(255, 255, 255, 0.22);
   --_dk-color-overlay-btn-border: rgba(255, 255, 255, 0.18);
@@ -158,6 +175,7 @@
   --_dk-ticketing-dday-near: #fb923c;
   --_dk-ticketing-dday-mid: #f5a35c;
   --_dk-ticketing-dday-far: #c9a58c;
+  --_dk-ticketing-upcoming: #fb923c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -177,6 +195,11 @@
     --color-accent-hover-bg: var(--_dk-color-accent-hover-bg);
     --color-accent-hover-border: var(--_dk-color-accent-hover-border);
     --color-accent-dark: var(--_dk-color-accent-dark);
+    --color-action: var(--_dk-color-action);
+    --color-on-action: var(--_dk-color-on-action);
+    --color-action-hover: var(--_dk-color-action-hover);
+    --color-action-dim: var(--_dk-color-action-dim);
+    --color-action-border: var(--_dk-color-action-border);
     --color-overlay-btn-bg: var(--_dk-color-overlay-btn-bg);
     --color-overlay-btn-bg-hover: var(--_dk-color-overlay-btn-bg-hover);
     --color-overlay-btn-border: var(--_dk-color-overlay-btn-border);
@@ -186,6 +209,7 @@
     --ticketing-dday-near: var(--_dk-ticketing-dday-near);
     --ticketing-dday-mid: var(--_dk-ticketing-dday-mid);
     --ticketing-dday-far: var(--_dk-ticketing-dday-far);
+    --ticketing-upcoming: var(--_dk-ticketing-upcoming);
     color-scheme: dark;
   }
 }
@@ -206,6 +230,11 @@ html[data-theme="dark"] {
   --color-accent-hover-bg: var(--_dk-color-accent-hover-bg);
   --color-accent-hover-border: var(--_dk-color-accent-hover-border);
   --color-accent-dark: var(--_dk-color-accent-dark);
+  --color-action: var(--_dk-color-action);
+  --color-on-action: var(--_dk-color-on-action);
+  --color-action-hover: var(--_dk-color-action-hover);
+  --color-action-dim: var(--_dk-color-action-dim);
+  --color-action-border: var(--_dk-color-action-border);
   --color-overlay-btn-bg: var(--_dk-color-overlay-btn-bg);
   --color-overlay-btn-bg-hover: var(--_dk-color-overlay-btn-bg-hover);
   --color-overlay-btn-border: var(--_dk-color-overlay-btn-border);
@@ -215,6 +244,7 @@ html[data-theme="dark"] {
   --ticketing-dday-near: var(--_dk-ticketing-dday-near);
   --ticketing-dday-mid: var(--_dk-ticketing-dday-mid);
   --ticketing-dday-far: var(--_dk-ticketing-dday-far);
+  --ticketing-upcoming: var(--_dk-ticketing-upcoming);
   color-scheme: dark;
 }
 
