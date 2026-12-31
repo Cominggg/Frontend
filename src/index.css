@@ -110,10 +110,6 @@
   --color-stage-translucent: rgba(0, 0, 0, 0.45);
   --color-stage-translucent-border: rgba(255, 255, 255, 0.5);
 
-  /* 릴리즈 배지 */
-  --color-badge-single: #0369a1;
-  --color-badge-ep: #0f766e;
-
   /* 강조색 위 텍스트 (버튼·배지 등 어두운 배경 위) */
   --color-on-accent: #ffffff;
 

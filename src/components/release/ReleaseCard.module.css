@@ -86,13 +86,7 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
-/* 타입 배지 */
-.badges {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
+/* NEW 표시 */
 .newBadge {
   font-size: 0.625rem;
   font-weight: 700;
@@ -101,15 +95,7 @@
   padding: 0.2em 0.55em;
   border-radius: var(--radius-xs);
   background: #059669;
-}
-
-.typeBadge {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--color-on-accent);
-  padding: 0.2em 0.55em;
-  border-radius: var(--radius-xs);
+  margin-left: 0.5rem;
 }
 
 /* ── Spotify 링크 (아이콘 22px, 히트영역 44px, 행 높이는 유지) ── */
@@ -181,12 +167,6 @@
   margin: 0;
   font-size: 0.8125rem;
   color: var(--color-text-muted);
-}
-
-.metaIcon {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
 }
 
 .ratingValue {

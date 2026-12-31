@@ -18,6 +18,7 @@ import usePageMeta from '@/hooks/usePageMeta'
 import { getArtist, getArtistConcerts, getArtistReleases, followArtist, unfollowArtist } from '@/services/artistApi'
 import useAuthStore from '@/stores/authStore'
 import useLoginModalStore from '@/stores/loginModalStore'
+import { RELEASE_TYPE_LABEL } from '@/constants/release'
 import { ROUTES } from '@/constants/routes'
 import { getArtistColor } from '@/utils/artistColor'
 import { formatDate } from '@/utils/date'
@@ -406,8 +407,8 @@ function ArtistDetailPage() {
                           aria-expanded={hasTracks ? isOpen : undefined}
                           disabled={!hasTracks}
                         >
-                          <span className={`${styles.releaseBadge} ${styles[`releaseBadge${rel.type.toUpperCase()}`] || ''}`}>
-                            {rel.type}
+                          <span className={styles.releaseType}>
+                            {RELEASE_TYPE_LABEL[rel.type] ?? rel.type}
                           </span>
                           <span className={styles.releaseTitle}>{rel.title}</span>
                           <span className={styles.releaseDate}>{rel.releaseDate}</span>

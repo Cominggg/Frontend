@@ -535,31 +535,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.releaseBadge {
+.releaseType {
   flex-shrink: 0;
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-xs);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   min-width: 42px;
-  text-align: center;
-}
-
-.releaseBadgeALBUM {
-  background: color-mix(in srgb, var(--color-action) 12%, transparent);
-  color: var(--color-text);
-}
-
-.releaseBadgeSINGLE {
-  background: color-mix(in srgb, var(--color-badge-single) 12%, transparent);
-  color: var(--color-badge-single);
-}
-
-.releaseBadgeEP {
-  background: color-mix(in srgb, var(--color-badge-ep) 12%, transparent);
-  color: var(--color-badge-ep);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }
 
 .releaseTitle {
