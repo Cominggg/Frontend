@@ -411,7 +411,7 @@ function ArtistDetailPage() {
                             {RELEASE_TYPE_LABEL[rel.type] ?? rel.type}
                           </span>
                           <span className={styles.releaseTitle}>{rel.title}</span>
-                          <span className={styles.releaseDate}>{rel.releaseDate}</span>
+                          <span className={styles.releaseDate}>{formatDate(rel.releaseDate)}</span>
                           {hasTracks && (
                             <svg
                               className={`${styles.releaseChevron} ${isOpen ? styles.releaseChevronOpen : ''}`}

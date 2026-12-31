@@ -483,8 +483,8 @@
 }
 
 .inquiryStatusRESOLVED {
-  background: color-mix(in srgb, #22c55e 15%, transparent);
-  color: #16a34a;
+  background: var(--color-border);
+  color: var(--color-text);
 }
 
 .inquiryStatusREJECTED {
