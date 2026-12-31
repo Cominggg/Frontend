@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatDate, formatDateTime, formatRelativeDate, isSameDay } from './date'
+import { formatDate, formatDateTime, formatRelativeDate, getKstDday, isSameDay } from './date'
 
 describe('isSameDay', () => {
   it('시각이 달라도 같은 날짜면 true', () => {
@@ -49,5 +49,29 @@ describe('formatRelativeDate', () => {
     ['2026-07-28T12:00:00Z', '2개월 전'],
   ])('%s → %s', (input, expected) => {
     expect(formatRelativeDate(input)).toBe(expected)
+  })
+})
+
+describe('getKstDday', () => {
+  // 2026-09-25 23:30 KST = 2026-09-25T14:30Z
+  const now = new Date('2026-09-25T14:30:00Z')
+
+  it('공연일까지 남은 날을 D-n으로', () => {
+    expect(getKstDday('2026-09-28', now)).toBe('D-3')
+  })
+
+  it('오늘(KST)이면 D-DAY, 시각이 붙어도 날짜만 본다', () => {
+    expect(getKstDday('2026-09-25T19:00:00', now)).toBe('D-DAY')
+  })
+
+  it('UTC로는 전날이어도 KST 자정이 지나면 하루가 줄어든다', () => {
+    // 2026-09-26 00:10 KST = 2026-09-25T15:10Z
+    expect(getKstDday('2026-09-26', new Date('2026-09-25T15:10:00Z'))).toBe('D-DAY')
+    expect(getKstDday('2026-09-26', new Date('2026-09-25T14:50:00Z'))).toBe('D-1')
+  })
+
+  it('지난 날짜나 빈 값이면 null', () => {
+    expect(getKstDday('2026-09-24', now)).toBeNull()
+    expect(getKstDday(null, now)).toBeNull()
   })
 })

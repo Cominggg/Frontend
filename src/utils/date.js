@@ -47,3 +47,13 @@ export function formatPostDate(isoStr) {
   }
   return `${String(date.getFullYear()).slice(-2)}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
 }
+
+const KST_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }) // en-CA → 'YYYY-MM-DD'
+
+// 'YYYY-MM-DD'(뒤에 시각이 붙어도 됨)까지 남은 날을 오늘(KST) 날짜 기준으로 'D-n'·'D-DAY'. 지났거나 값이 없으면 null
+export function getKstDday(dateStr, now = new Date()) {
+  if (!dateStr) return null
+  const diff = (Date.parse(dateStr.slice(0, 10)) - Date.parse(KST_DATE.format(now))) / 86400000
+  if (diff < 0) return null
+  return diff === 0 ? 'D-DAY' : `D-${diff}`
+}
