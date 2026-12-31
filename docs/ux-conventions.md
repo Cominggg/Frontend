@@ -47,13 +47,14 @@
 - 아티스트 이미지 실패 → `/assets/artist-placeholder.png`
 - React `onError` 핸들러로 처리
 
-## 공연 상태 배지 색상
-| 상태 | 토큰 |
+## 공연 상태 문구
+색 배지 대신 `ConcertStatusText` 문구로 표시한다. 어드민은 `Badge`·`--status-*`를 계속 쓴다.
+| 상태 | 표시 |
 |------|------|
-| 공연예정 | `var(--status-upcoming)` |
-| 공연중 | `var(--status-ongoing)` |
-| 공연완료 | `var(--status-done)` |
-| 공연취소 | `var(--status-canceled)` |
+| 공연예정 | "공연까지 D-n" (당일 "D-DAY", KST 날짜 기준) |
+| 공연중 | "공연 중" |
+| 공연완료 | 문구 없이 흐리게 |
+| 공연취소 | "공연 취소" + 공연명 취소선 |
 
 ## 디자인 토큰 레퍼런스
 
@@ -66,13 +67,18 @@
 | `--color-surface` | 카드·모달 배경 |
 | `--color-surface-hover` | 호버 배경, 스켈레톤 |
 | `--color-border` | 구분선·테두리 |
-| `--color-accent` | 브랜드 강조색 (기본) |
-| `--color-accent-light` | 밝은 강조색 |
-| `--color-accent-dark` | 어두운 강조색 |
-| `--color-accent-dim` | 강조색 반투명 배경 (8%) |
+| `--color-action` | 행동색(버튼·선택 채움). 라이트 잉크 / 다크 흰색 |
+| `--color-on-action` | 행동색 배경 위 텍스트 |
+| `--color-action-hover` | 행동색 호버 |
+| `--color-action-dim` | 선택 상태 옅은 바탕 |
+| `--color-action-border` | 행동색 테두리 |
+| `--color-accent` | 브랜드 분홍 — **어드민 전용** (사용자 화면에서는 쓰지 않는다) |
+| `--color-accent-light` | 어드민 전용 |
+| `--color-accent-dark` | 어드민 전용 |
+| `--color-accent-dim` | 어드민 전용 (강조색 반투명 배경 8%) |
 | `--color-text` | 기본 본문 텍스트 |
 | `--color-text-muted` | 보조 텍스트·플레이스홀더 |
-| `--color-on-accent` | 강조색 배경 위 텍스트 |
+| `--color-on-accent` | 강조색·배지 배경 위 텍스트 |
 | `--color-destructive` | 삭제·오류 등 파괴적 액션 |
 
 ### 색상 — 도메인 토큰
