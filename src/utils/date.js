@@ -54,7 +54,7 @@ const KST_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }) //
 export function getKstDday(dateStr, now = new Date()) {
   if (!dateStr) return null
   const diff = (Date.parse(dateStr.slice(0, 10)) - Date.parse(KST_DATE.format(now))) / 86400000
-  if (diff < 0) return null
+  if (Number.isNaN(diff) || diff < 0) return null
   return diff === 0 ? 'D-DAY' : `D-${diff}`
 }
 

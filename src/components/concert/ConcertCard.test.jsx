@@ -95,6 +95,24 @@ describe('ConcertCard', () => {
       expect(screen.queryByText(/공연까지/)).not.toBeInTheDocument()
     })
 
+    it('티켓 오픈 전 취소 공연은 티켓팅 D-n 대신 "공연 취소"', () => {
+      renderCard({ concert: makeConcert({ status: 'CANCELLED', ticketOpenAt: '2026-09-22T20:00:00' }) })
+      expect(screen.getByText('공연 취소')).toBeInTheDocument()
+      expect(screen.queryByText(/티켓팅/)).not.toBeInTheDocument()
+    })
+
+    it('공연 중이면 티켓팅 D-n이 있어도 "공연 중"을 그린다', () => {
+      renderCard({ concert: makeConcert({ status: 'ONGOING', ticketOpenAt: '2026-09-22T20:00:00' }) })
+      expect(screen.getByText('공연 중')).toBeInTheDocument()
+      expect(screen.getByText(/티켓팅 D-2/)).toBeInTheDocument()
+    })
+
+    it('티켓팅 D-n은 KST 날짜 기준', () => {
+      vi.setSystemTime(new Date('2026-09-21T15:30:00Z')) // 2026-09-22 00:30 KST
+      renderCard({ concert: makeConcert({ ticketOpenAt: '2026-09-22T20:00:00' }) })
+      expect(screen.getByText(/티켓팅 D-DAY/)).toBeInTheDocument()
+    })
+
     it('취소 공연은 "공연 취소" + 공연명 취소선', () => {
       renderCard({ concert: makeConcert({ status: 'CANCELLED' }) })
       expect(screen.getByText('공연 취소')).toBeInTheDocument()

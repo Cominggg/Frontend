@@ -6,23 +6,10 @@ import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import PosterImage from '@/components/ui/PosterImage'
 import StarRating from '@/components/ui/StarRating'
 import { ROUTES } from '@/constants/routes'
-import { formatDate } from '@/utils/date'
+import { formatDate, getKstDday } from '@/utils/date'
 import { getArtistColor } from '@/utils/artistColor'
 import { toKopisHttpsUrl } from '@/utils/kopis'
 import styles from './ConcertCard.module.css'
-
-function getTicketDday(ticketOpenAt) {
-  if (!ticketOpenAt) return null
-  const [datePart] = ticketOpenAt.split('T')
-  const [y, m, d] = datePart.split('-').map(Number)
-  const target = new Date(y, m - 1, d)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24))
-  if (diff < 0) return null
-  if (diff === 0) return 'D-DAY'
-  return `D-${diff}`
-}
 
 // priority: 첫 화면에 바로 보이는 카드(LCP 후보)는 지연 로드하지 않고 먼저 받는다
 // dimEnded: 목록 전체가 종료 공연이면(지난 공연 필터) 흐림이 구분을 주지 않으므로 끈다
@@ -34,7 +21,8 @@ function ConcertCard({ concert, priority = false, dimEnded = true }) {
   const artistDisplayName = artists.map((a) => a.name).join(' · ')
   const [colorFrom, colorTo] = getArtistColor(primaryArtistName)
 
-  const ticketDday = getTicketDday(ticketOpenAt)
+  // 취소 공연은 티켓팅 D-n을 그리지 않는다
+  const ticketDday = status === 'CANCELLED' ? null : getKstDday(ticketOpenAt)
 
   const dateRange = endDate && endDate !== startDate
     ? `${formatDate(startDate)} ~ ${formatDate(endDate)}`
@@ -64,8 +52,8 @@ function ConcertCard({ concert, priority = false, dimEnded = true }) {
             onError={() => setImgFailed(true)}
           />
         )}
-        {/* 티켓팅 D-n이 있으면 공연 상태 문구는 그리지 않는다 (계약: 배치는 시안에서 정할 때까지 티켓팅만) */}
-        {!ticketDday && (
+        {/* 티켓팅 D-n이 있으면 "공연까지 D-n"만 생략한다 (계약: 배치는 시안에서 정할 때까지 티켓팅만). 공연 중·취소 문구는 늘 그린다 */}
+        {(!ticketDday || status !== 'UPCOMING') && (
           <div className={styles.badgeWrap}>
             <ConcertStatusText status={status} startDate={startDate} onStage />
           </div>
