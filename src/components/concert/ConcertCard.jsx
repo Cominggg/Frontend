@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
-import Badge from '@/components/ui/Badge'
+import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import PosterImage from '@/components/ui/PosterImage'
 import StarRating from '@/components/ui/StarRating'
 import { ROUTES } from '@/constants/routes'
@@ -25,7 +25,8 @@ function getTicketDday(ticketOpenAt) {
 }
 
 // priority: 첫 화면에 바로 보이는 카드(LCP 후보)는 지연 로드하지 않고 먼저 받는다
-function ConcertCard({ concert, priority = false }) {
+// dimEnded: 목록 전체가 종료 공연이면(지난 공연 필터) 흐림이 구분을 주지 않으므로 끈다
+function ConcertCard({ concert, priority = false, dimEnded = true }) {
   const { id, posterUrl, artists = [], title, startDate, endDate, venue, status, ticketOpenAt, averageRating } = concert
   const [imgFailed, setImgFailed] = useState(false)
   const showPlaceholder = !posterUrl || imgFailed
@@ -40,7 +41,10 @@ function ConcertCard({ concert, priority = false }) {
     : formatDate(startDate)
 
   return (
-    <Link to={ROUTES.CONCERT_DETAIL(id)} className={styles.card}>
+    <Link
+      to={ROUTES.CONCERT_DETAIL(id)}
+      className={`${styles.card} ${dimEnded && status === 'ENDED' ? styles.ended : ''}`}
+    >
       <div className={styles.posterWrap}>
         {showPlaceholder ? (
           <div
@@ -60,9 +64,12 @@ function ConcertCard({ concert, priority = false }) {
             onError={() => setImgFailed(true)}
           />
         )}
-        <div className={styles.badgeWrap}>
-          <Badge status={status} />
-        </div>
+        {/* 티켓팅 D-n이 있으면 공연 상태 문구는 그리지 않는다 (계약: 배치는 시안에서 정할 때까지 티켓팅만) */}
+        {!ticketDday && (
+          <div className={styles.badgeWrap}>
+            <ConcertStatusText status={status} startDate={startDate} onStage />
+          </div>
+        )}
         {ticketDday && (
           <div className={styles.ticketBadge}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -82,7 +89,7 @@ function ConcertCard({ concert, priority = false }) {
             </span>
           ))}
         </p>
-        <h3 className={styles.title}>{title}</h3>
+        <h3 className={`${styles.title} ${status === 'CANCELLED' ? styles.cancelled : ''}`}>{title}</h3>
         <div className={styles.meta}>
           <span className={styles.metaIcon}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

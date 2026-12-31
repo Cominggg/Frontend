@@ -238,7 +238,7 @@ function ConcertsPage() {
         ) : concerts.length > 0 ? (
           <div className={styles.grid}>
             {concerts.map((concert, i) => (
-              <ConcertCard key={concert.id} concert={concert} priority={i < PRIORITY_CARD_COUNT} />
+              <ConcertCard key={concert.id} concert={concert} priority={i < PRIORITY_CARD_COUNT} dimEnded={selectedStatus !== 'ENDED'} />
             ))}
           </div>
         ) : (

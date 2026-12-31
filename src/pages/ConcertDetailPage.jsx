@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
 import BackButton from '@/components/ui/BackButton'
-import Badge from '@/components/ui/Badge'
+import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import EmptyState from '@/components/ui/EmptyState'
 import InquiryModal from '@/components/ui/InquiryModal'
 import PosterImage from '@/components/ui/PosterImage'
@@ -197,9 +197,9 @@ function ConcertDetailPage() {
           {/* 공연 정보 */}
           <div className={styles.infoCol}>
 
-            {/* 상태 배지 + 아티스트명 */}
+            {/* 상태 문구 + 아티스트명 */}
             <div className={styles.topMeta}>
-              <Badge status={status} />
+              <ConcertStatusText status={status} startDate={startDate} />
               <span className={styles.artistLinks}>
                 {artists.map((artist, i) => (
                   <span key={artist.artistId}>
@@ -218,7 +218,7 @@ function ConcertDetailPage() {
               </span>
             </div>
 
-            <h1 className={styles.title}>{title}</h1>
+            <h1 className={`${styles.title} ${status === 'CANCELLED' ? styles.cancelled : ''}`}>{title}</h1>
 
             {/* 공연 정보 + 별점 */}
             <div className={styles.infoCard}>

@@ -336,6 +336,10 @@
   color: var(--color-text);
 }
 
+.cancelled {
+  text-decoration: line-through;
+}
+
 .concertRowTitle {
   margin: 0;
   font-size: 0.9375rem;

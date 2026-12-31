@@ -11,6 +11,11 @@
   min-width: 0;
 }
 
+.ended .posterWrap,
+.ended .info {
+  opacity: 0.5;
+}
+
 .card:hover {
   transform: translateY(-4px);
   border-color: var(--color-action-border);
@@ -84,6 +89,10 @@
 }
 
 /* 정보 */
+.cancelled {
+  text-decoration: line-through;
+}
+
 .info {
   display: flex;
   flex-direction: column;

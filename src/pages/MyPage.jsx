@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
+import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import Avatar from '@/components/ui/Avatar'
-import Badge from '@/components/ui/Badge'
 import EmptyState from '@/components/ui/EmptyState'
 import Pagination from '@/components/ui/Pagination'
 import { deleteProfileImage, getMe, setProfileImage, updateMe, withdraw, updateMarketing } from '@/services/authApi'
@@ -95,9 +95,9 @@ function ConcertRow({ concert }) {
               </span>
             ))}
           </span>
-          <Badge status={status} />
+          <ConcertStatusText status={status} startDate={startDate} />
         </div>
-        <p className={styles.concertRowTitle}>{title}</p>
+        <p className={`${styles.concertRowTitle} ${status === 'CANCELLED' ? styles.cancelled : ''}`}>{title}</p>
         <div className={styles.concertRowDetails}>
           <span className={styles.concertRowDetail}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

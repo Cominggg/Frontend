@@ -119,6 +119,10 @@
   opacity: 0.75;
 }
 
+.cancelled {
+  text-decoration: line-through;
+}
+
 .title {
   margin: 0;
   font-size: 1.75rem;

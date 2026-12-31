@@ -502,7 +502,7 @@ function ArtistDetailPage() {
             <>
               <div className={styles.concertList}>
                 {concerts.map((concert) => (
-                  <ArtistConcertItem key={concert.id} concert={concert} />
+                  <ArtistConcertItem key={concert.id} concert={concert} dimEnded={concertTab !== 'past'} />
                 ))}
               </div>
               {concertTotalPages > 1 && (

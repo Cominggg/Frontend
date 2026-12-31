@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import ArtistAliasName from '@/components/artist/ArtistAliasName'
+import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import PosterImage from '@/components/ui/PosterImage'
 import { ROUTES } from '@/constants/routes'
-import { CONCERT_STATUS_COLOR, CONCERT_STATUS_LABEL } from '@/constants/concert'
 import { formatDate } from '@/utils/date'
 import { toKopisHttpsUrl } from '@/utils/kopis'
 import styles from './DayConcertList.module.css'
@@ -76,8 +76,6 @@ function DayConcertList({ selectedDate, events, onCalendarToggle }) {
         <ul className={styles.list}>
           {dayEvents.map((ev) => {
             const isTicketing = ev.type === 'TICKETING'
-            const statusColor = CONCERT_STATUS_COLOR[ev.status] ?? '#757575'
-            const statusLabel = CONCERT_STATUS_LABEL[ev.status] ?? ev.status
             const dateRange =
               ev.endDate && ev.endDate !== ev.startDate
                 ? `${formatDate(ev.startDate)} ~ ${formatDate(ev.endDate)}`
@@ -85,7 +83,10 @@ function DayConcertList({ selectedDate, events, onCalendarToggle }) {
 
             return (
               <li key={`${ev.concertId}-${ev.type}`}>
-                <Link to={ROUTES.CONCERT_DETAIL(ev.concertId)} className={styles.item}>
+                <Link
+                  to={ROUTES.CONCERT_DETAIL(ev.concertId)}
+                  className={`${styles.item} ${ev.status === 'ENDED' ? styles.ended : ''}`}
+                >
                   <span
                     className={styles.colorBar}
                     style={{
@@ -105,7 +106,7 @@ function DayConcertList({ selectedDate, events, onCalendarToggle }) {
                         </span>
                       ))}
                     </p>
-                    <p className={styles.concertTitle}>{ev.title}</p>
+                    <p className={`${styles.concertTitle} ${ev.status === 'CANCELLED' ? styles.cancelled : ''}`}>{ev.title}</p>
                     <p className={styles.meta}>
                       {dateRange}
                       <span className={styles.sep}>·</span>
@@ -117,12 +118,7 @@ function DayConcertList({ selectedDate, events, onCalendarToggle }) {
                     {isTicketing ? (
                       <span className={styles.ticketingBadge}>티켓팅 오픈</span>
                     ) : (
-                      <span
-                        className={styles.badge}
-                        style={{ color: statusColor, borderColor: statusColor }}
-                      >
-                        {statusLabel}
-                      </span>
+                      <ConcertStatusText status={ev.status} startDate={ev.startDate} />
                     )}
                     <button
                       className={`${styles.calBtn} ${ev.inMyCalendar ? styles.calBtnAdded : ''}`}

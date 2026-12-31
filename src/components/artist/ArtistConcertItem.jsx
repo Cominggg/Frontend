@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 
-import Badge from '@/components/ui/Badge'
+import ConcertStatusText from '@/components/concert/ConcertStatusText'
 import { ROUTES } from '@/constants/routes'
 import { formatDate } from '@/utils/date'
 import styles from './ArtistConcertItem.module.css'
 
-function ArtistConcertItem({ concert }) {
+// dimEnded: '과거' 탭처럼 목록 전체가 종료 공연이면 흐림을 끈다
+function ArtistConcertItem({ concert, dimEnded = true }) {
   const { id, title, startDate, endDate, venue, status } = concert
   const dateRange =
     endDate && endDate !== startDate
@@ -13,12 +14,13 @@ function ArtistConcertItem({ concert }) {
       : formatDate(startDate)
 
   return (
-    <Link to={ROUTES.CONCERT_DETAIL(id)} className={styles.item}>
-      <div className={styles.badgeCol}>
-        <Badge status={status} />
-      </div>
+    <Link
+      to={ROUTES.CONCERT_DETAIL(id)}
+      className={`${styles.item} ${dimEnded && status === 'ENDED' ? styles.ended : ''}`}
+    >
       <div className={styles.body}>
-        <p className={styles.title}>{title}</p>
+        <ConcertStatusText status={status} startDate={startDate} />
+        <p className={`${styles.title} ${status === 'CANCELLED' ? styles.cancelled : ''}`}>{title}</p>
         <div className={styles.meta}>
           <span className={styles.metaItem}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

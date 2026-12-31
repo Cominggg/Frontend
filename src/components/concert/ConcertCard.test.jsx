@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ConcertCard from './ConcertCard'
@@ -72,5 +72,44 @@ describe('ConcertCard', () => {
 
     expect(screen.queryByRole('img', { name: concert.title })).not.toBeInTheDocument()
     expect(screen.getAllByText('YOASOBI')).toHaveLength(2)
+  })
+
+  describe('공연 상태 문구', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-09-20T03:00:00Z')) // 2026-09-20 12:00 KST
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('예정 공연은 "공연까지 D-n"', () => {
+      renderCard({ concert: makeConcert() })
+      expect(screen.getByText('공연까지 D-6')).toBeInTheDocument()
+    })
+
+    it('티켓팅 D-n이 있으면 공연 상태 문구는 그리지 않는다', () => {
+      renderCard({ concert: makeConcert({ ticketOpenAt: '2026-09-22T20:00:00' }) })
+      expect(screen.getByText(/티켓팅 D-2/)).toBeInTheDocument()
+      expect(screen.queryByText(/공연까지/)).not.toBeInTheDocument()
+    })
+
+    it('취소 공연은 "공연 취소" + 공연명 취소선', () => {
+      renderCard({ concert: makeConcert({ status: 'CANCELLED' }) })
+      expect(screen.getByText('공연 취소')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'YOASOBI ASIA TOUR 2026 IN SEOUL' }).className).toMatch(/cancelled/)
+    })
+
+    it('종료 공연은 문구 없이 흐리고, dimEnded=false면 흐리지 않는다', () => {
+      const { rerender } = renderCard({ concert: makeConcert({ status: 'ENDED' }) })
+      expect(screen.getByRole('link').className).toMatch(/ended/)
+      rerender(
+        <MemoryRouter>
+          <ConcertCard concert={makeConcert({ status: 'ENDED' })} dimEnded={false} />
+        </MemoryRouter>,
+      )
+      expect(screen.getByRole('link').className).not.toMatch(/ended/)
+    })
   })
 })
