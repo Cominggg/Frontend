@@ -57,3 +57,16 @@ export function getKstDday(dateStr, now = new Date()) {
   if (diff < 0) return null
   return diff === 0 ? 'D-DAY' : `D-${diff}`
 }
+
+// 'YYYY-MM-DD'가 오늘(KST)보다 며칠 전인지. 오늘=0, 미래·값 없음·형식 오류는 null
+export function getKstDaysSince(dateStr, now = new Date()) {
+  if (!dateStr) return null
+  const diff = (Date.parse(KST_DATE.format(now)) - Date.parse(dateStr.slice(0, 10))) / 86400000
+  return Number.isNaN(diff) || diff < 0 ? null : diff
+}
+
+// 발매 후 7일 이내(오늘 포함, KST)면 NEW
+export function isNewRelease(dateStr, now = new Date()) {
+  const days = getKstDaysSince(dateStr, now)
+  return days !== null && days <= 7
+}
